@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e2240">
+<title>HANJA FANCY SHOP · 무지개 한자 문방구</title>
+<style>
+  :root {
+    --bg: #1b1f3b;
+    --card: #272d52;
+    --card2: #343b69;
+    --pink: #ff7eb6;
+    --sky: #5ce1e6;
+    --gold: #ffd166;
+    --mint: #5ce1a6;
+    --red: #ff6b6b;
+    --cream: #f8f9ff;
+    --muted: #b0b7d9;
+    --border: #48518a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;
+    background: var(--bg); color: var(--cream);
+    display: flex; justify-content: center;
+    min-height: 100dvh;
+  }
+  .app {
+    width: 100%; max-width: 480px;
+    min-height: 100dvh;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: linear-gradient(180deg, #1b1f3b 0%, #24294d 100%);
+  }
+
+  .px-canvas {
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Header */
+  .header {
+    padding: 11px 14px 9px;
+    background: rgba(27, 31, 59, 0.96);
+    border-bottom: 2px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .shop-badge {
+    display: flex; align-items: center; gap: 5px;
+    font-weight: 900; font-size: 14px; color: #fff;
+    cursor: pointer; padding: 4px 9px; border-radius: 10px;
+    background: rgba(92, 225, 230, 0.16);
+    border: 1.5px solid rgba(92, 225, 230, 0.45);
+    max-width: 54%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .money-box {
+    background: rgba(255, 209, 102, 0.18);
+    border: 1.5px solid rgba(255, 209, 102, 0.5);
+    color: var(--gold);
+    font-weight: 900; font-size: 13px;
+    padding: 4px 10px; border-radius: 20px;
+  }
+  .admin-gear {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: #2f3661; border: 1.5px solid #525c99;
+    color: #cbd5f5; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xp-row {
+    margin-top: 7px; display: flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--muted);
+  }
+  .lv-pill {
+    background: var(--sky); color: #0e182e;
+    font-weight: 900; padding: 2px 7px; border-radius: 6px; font-size: 10px;
+  }
+  .streak-pill {
+    background: rgba(92, 225, 166, 0.18); color: var(--mint);
+    border: 1px solid rgba(92, 225, 166, 0.4);
+    font-weight: 800; padding: 1px 6px; border-radius: 6px; font-size: 10px;
+  }
+  .xp-bar { flex: 1; height: 7px; background: #363e6e; border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #5ce1e6, #ff7eb6); width: 0%; transition: width 0.35s ease; }
+
+  /* Main */
+  .main { flex: 1; padding: 12px 14px 88px; overflow-y: auto; }
+  .section-title {
+    font-size: 13px; font-weight: 900; color: var(--sky);
+    margin: 10px 0 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 12px 13px; margin-bottom: 11px;
+  }
+
+  /* Pixel Showroom Hub */
+  .pixel-hub {
+    background: #22274a; border: 2px solid #535e9c;
+    border-radius: 18px; padding: 10px; margin-bottom: 11px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+  }
+  .ph-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .ph-tab {
+    background: #2e3561; border: 1.5px solid #48518a; color: var(--muted);
+    border-radius: 10px; padding: 7px 4px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .ph-tab.active {
+    background: rgba(92, 225, 230, 0.22); border-color: var(--sky); color: #fff;
+  }
+  .ph-stage {
+    background: #14172e; border: 2px solid #48518a; border-radius: 12px;
+    overflow: hidden; position: relative;
+  }
+  .ph-canvas { width: 100%; height: auto; display: block; }
+  .ph-footer {
+    margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: #e2e6ff;
+  }
+  .branch-btn {
+    background: linear-gradient(90deg, #ff7eb6, #ffd166);
+    color: #261024; border: none; border-radius: 8px;
+    padding: 5px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  .branch-btn.locked {
+    background: #343b69; color: var(--muted); border: 1px solid #4e5894;
+  }
+
+  /* Event Banner */
+  .event-banner {
+    border-radius: 15px; padding: 12px 13px; margin-bottom: 11px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    border: 2px solid var(--gold);
+    background: linear-gradient(135deg, #3c2954 0%, #4f3163 100%);
+  }
+  .event-banner.gacha {
+    border-color: var(--pink);
+    background: linear-gradient(135deg, #472546 0%, #5c2b52 100%);
+  }
+  .ev-title { font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 2px; }
+  .ev-desc { font-size: 11.5px; color: #f0e6ff; line-height: 1.35; }
+  .ev-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+  .ev-btn {
+    border: none; border-radius: 9px; padding: 8px 11px;
+    font-size: 12px; font-weight: 900; cursor: pointer;
+    background: var(--gold); color: #2b1500;
+  }
+  .event-banner.gacha .ev-btn { background: var(--pink); color: #2b0f22; }
+  .ev-sub-btn {
+    background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 7px; padding: 4px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Branch Tabs */
+  .branch-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .b-tab {
+    background: var(--card); border: 1.5px solid var(--border); color: var(--muted);
+    border-radius: 11px; padding: 8px 4px; text-align: center; cursor: pointer;
+  }
+  .b-tab.active { border-color: var(--sky); background: rgba(92, 225, 230, 0.18); color: #fff; }
+  .b-tab strong { display: block; font-size: 12px; }
+  .b-tab span { font-size: 10px; }
+
+  /* Stationery Item Cards */
+  .item-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 13px; margin-bottom: 10px;
+  }
+  .item-card.done { border-color: var(--mint); background: linear-gradient(135deg, #213847 0%, #274552 100%); }
+  .item-card.locked { opacity: 0.52; }
+  .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .item-title-wrap { display: flex; align-items: center; gap: 8px; }
+  .item-px-box {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: #171a33; border: 1.5px solid #535e9c;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .item-name { font-size: 15px; font-weight: 900; color: #fff; }
+  .item-status {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    background: rgba(92, 225, 230, 0.18); color: var(--sky); white-space: nowrap;
+  }
+  .item-card.done .item-status { background: rgba(92, 225, 166, 0.2); color: var(--mint); }
+  .hanja-row { display: flex; gap: 5px; margin: 7px 0 9px; flex-wrap: wrap; }
+  .hz-pill {
+    background: #191d38; border: 1px solid #48518a; border-radius: 8px;
+    padding: 4px 8px; font-size: 12px; color: #eef0ff;
+  }
+  .hz-pill b { font-size: 15px; color: var(--gold); margin-right: 3px; font-family: 'Batang', 'Noto Serif KR', serif; }
+
+  .craft-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+  .c-step {
+    background: #191d38; border-radius: 6px; padding: 5px 2px;
+    text-align: center; font-size: 10.5px; font-weight: 800; color: #7982b0;
+    border: 1px solid #384070;
+  }
+  .c-step.done { background: rgba(92, 225, 166, 0.18); color: var(--mint); border-color: rgba(92, 225, 166, 0.45); }
+  .c-step.curr { background: rgba(255, 209, 102, 0.2); color: var(--gold); border-color: var(--gold); }
+
+  .craft-btn {
+    width: 100%; padding: 11px; border: none; border-radius: 11px;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(90deg, #5ce1e6, #ff7eb6); color: #151830;
+  }
+  .item-card.done .craft-btn { background: var(--mint); color: #0a291c; }
+  .item-card.locked .craft-btn { background: #343b69; color: #7982b0; cursor: not-allowed; }
+
+  /* Upgrade & Staff List */
+  .shop-item {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 12px 13px; margin-bottom: 9px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .shop-item.hired { border-color: var(--mint); background: #213847; }
+  .shop-left { display: flex; align-items: center; gap: 11px; flex: 1; }
+  .shop-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: #191d38; border: 1.5px solid #525c99;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 23px; flex-shrink: 0;
+  }
+  .shop-title { font-size: 14px; font-weight: 800; color: #fff; }
+  .shop-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.38; }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 11px;
+    font-weight: 900; font-size: 12px; cursor: pointer; flex-shrink: 0;
+  }
+  .btn-buy { background: var(--gold); color: #2b1500; }
+  .btn-hired { background: var(--mint); color: #0a291c; }
+  .btn-disabled { background: #343b69; color: #7982b0; cursor: not-allowed; }
+
+  /* Dictionary */
+  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .f-pill {
+    background: #2c335c; border: 1px solid #525c99; color: #dce0ff;
+    padding: 6px 11px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    white-space: nowrap; cursor: pointer;
+  }
+  .f-pill.active { background: var(--sky); color: #12162e; border-color: var(--sky); }
+  .hz-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 6px; border-bottom: 1px solid #3a4275;
+  }
+  .hz-row:last-child { border-bottom: none; }
+  .hz-big-char {
+    width: 46px; height: 46px; border-radius: 11px;
+    background: #181c36; border: 1.5px solid #535e9c;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 900; color: var(--gold);
+    font-family: 'Batang', 'Noto Serif KR', serif; flex-shrink: 0; cursor: pointer;
+  }
+  .spk-mini {
+    background: #363e6e; border: none; color: #fff;
+    width: 34px; height: 34px; border-radius: 9px; font-size: 15px; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: #181c36; border-top: 2px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 30;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 4px; font-size: 11px; font-weight: 800; cursor: pointer; border-radius: 10px;
+  }
+  .nav-btn span.ico { font-size: 19px; }
+  .nav-btn.active { color: var(--sky); background: rgba(92, 225, 230, 0.14); }
+
+  /* Fullscreen Overlay */
+  .overlay {
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, #171a33 0%, #24294d 100%);
+    z-index: 50; display: none; justify-content: center;
+  }
+  .overlay.show { display: flex; }
+  .mission-wrap {
+    width: 100%; max-width: 480px; height: 100%;
+    padding: 13px 15px; display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .m-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .abort-btn {
+    background: #363e6e; color: #eef0ff; border: none;
+    padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .hud-tag {
+    background: rgba(92, 225, 230, 0.2); color: var(--sky);
+    padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 800;
+  }
+
+  /* Touch Writing Stage */
+  .write-card {
+    background: var(--card); border: 2px solid #535e9c;
+    border-radius: 18px; padding: 14px; text-align: center; margin-bottom: 8px;
+  }
+  .tier-badge {
+    display: inline-block; padding: 3px 11px; border-radius: 99px;
+    font-size: 11.5px; font-weight: 900; margin-bottom: 6px;
+    background: rgba(255, 209, 102, 0.2); color: var(--gold); border: 1px solid var(--gold);
+  }
+  .tier-badge.t3 { background: rgba(255, 107, 107, 0.22); color: var(--red); border-color: var(--red); }
+  .write-info { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .write-hun { font-size: 22px; font-weight: 900; color: #fff; }
+  .write-ex { font-size: 12px; color: #eef0ff; margin-bottom: 8px; }
+  .canvas-box {
+    width: 260px; height: 260px; margin: 0 auto 10px;
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 2.5px solid #5ce1e6; background: #14172e;
+    touch-action: none;
+  }
+  canvas { display: block; touch-action: none; }
+  .write-controls { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+  .ctrl-btn {
+    background: #363e6e; border: 1px solid #535e9c; color: #eef0ff;
+    border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .ctrl-btn.hint-btn {
+    background: rgba(255, 209, 102, 0.2); border-color: var(--gold); color: var(--gold);
+  }
+
+  /* Quiz Card */
+  .quiz-card {
+    background: var(--card); border: 1.5px solid #535e9c;
+    border-radius: 18px; padding: 20px 15px;
+    text-align: center; margin-bottom: 12px;
+  }
+  .quiz-hanja {
+    font-size: 64px; font-weight: 900; color: var(--gold);
+    font-family: 'Batang', 'Noto Serif KR', serif; line-height: 1.15; margin: 6px 0;
+  }
+  .quiz-prompt { font-size: 19px; font-weight: 800; color: #fff; line-height: 1.45; margin: 8px 0; }
+  .blank-slot {
+    display: inline-block; min-width: 44px; padding: 1px 8px;
+    border-bottom: 2.5px solid var(--gold); color: var(--gold);
+    background: rgba(255, 209, 102, 0.16); border-radius: 5px;
+    font-family: 'Batang', 'Noto Serif KR', serif;
+  }
+  .options { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .opt-btn {
+    background: var(--card2); border: 2px solid #535e9c;
+    color: #fff; font-size: 17px; font-weight: 800;
+    padding: 14px; border-radius: 13px; cursor: pointer;
+  }
+  .opt-btn.hanja-opt { font-size: 24px; font-family: 'Batang', 'Noto Serif KR', serif; }
+  .opt-btn.correct { background: #184d3b; border-color: var(--mint); }
+  .opt-btn.wrong { background: #5c1f2c; border-color: var(--red); }
+
+  .primary-btn {
+    width: 100%; padding: 15px; border: none; border-radius: 14px;
+    background: var(--mint); color: #0a291c;
+    font-size: 16px; font-weight: 900; cursor: pointer; margin-top: auto;
+  }
+  .fb-bar { text-align: center; min-height: 22px; font-size: 13px; font-weight: 800; margin-top: 6px; }
+
+  /* Admin & Modals */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .w-chip {
+    background: #363e6e; border: 1.5px solid #5d68ab; color: #fff;
+    padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .w-chip.excluded { background: #191d38; border-color: #343b69; color: #7982b0; text-decoration: line-through; }
+  .caller-shield {
+    background: #171a33; border: 1.5px dashed #5d68ab;
+    border-radius: 14px; padding: 18px 14px; margin: 10px 0 14px; text-align: center;
+  }
+  .grade-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 6px; border-bottom: 1px solid #3a4275;
+  }
+  .grade-toggle { border: none; border-radius: 9px; padding: 7px 12px; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .grade-toggle.ok { background: rgba(92, 225, 166, 0.2); color: var(--mint); border: 1.5px solid var(--mint); }
+  .grade-toggle.ng { background: rgba(255, 107, 107, 0.25); color: var(--red); border: 1.5px solid var(--red); }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(16, 18, 36, 0.88);
+    z-index: 80; display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 380px; background: #272d52; border: 2.5px solid var(--sky);
+    border-radius: 20px; padding: 20px 18px; text-align: center;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 20px; color: var(--gold); }
+  .modal-sub { font-size: 13px; color: #eef0ff; margin-bottom: 14px; line-height: 1.45; }
+  .receipt {
+    background: #171a33; border-radius: 12px; padding: 11px 13px;
+    text-align: left; margin-bottom: 14px; font-size: 13px;
+  }
+  .receipt-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #48518a; }
+  .receipt-row.neg span:last-child { color: var(--red); }
+  .receipt-row:last-child { border-bottom: none; font-weight: 900; color: var(--gold); font-size: 15px; padding-top: 7px; }
+  .compare-box {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+    background: #171a33; border-radius: 12px; padding: 12px; margin-bottom: 14px;
+  }
+  .cmp-col { background: #272d52; border-radius: 10px; padding: 10px 6px; }
+  .cmp-col.after { background: #213847; border: 1.5px solid var(--mint); }
+  .cmp-col .ico { font-size: 26px; margin-bottom: 4px; }
+  .cmp-col strong { display: block; font-size: 12px; color: #fff; }
+  .cmp-col span { font-size: 11px; color: var(--muted); }
+  .cmp-col.after span { color: var(--mint); font-weight: 800; }
+  .modal-btn {
+    width: 100%; padding: 13px; border: none; border-radius: 12px;
+    background: var(--sky); color: #12162e; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+
+  .hint-svg-box {
+    width: 210px; height: 210px; margin: 0 auto 12px;
+    background: #14172e; border: 2px solid var(--gold); border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @keyframes drawAnim {
+    from { stroke-dashoffset: 300; }
+    to { stroke-dashoffset: 0; }
+  }
+  .anim-stroke {
+    stroke-dasharray: 300;
+    stroke-dashoffset: 300;
+    animation: drawAnim 0.65s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="shop-badge" onclick="renameShop()">
+        <span>✏️</span>
+        <span id="shopName">무지개한자문방구</span>
+      </div>
+      <div class="header-right">
+        <div class="money-box">💰 <span id="moneyText">0</span></div>
+        <button class="admin-gear" title="부모님 관리자 모드" onclick="openAdmin()">⚙️</button>
+      </div>
+    </div>
+    <div class="xp-row">
+      <span class="lv-pill" id="lvText">LV.1</span>
+      <span class="streak-pill" id="streakText">🔥 0일 출석</span>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <span id="xpText">0/100</span>
+    </div>
+  </div>
+
+  <div class="main" id="mainView"></div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('shop', this)"><span class="ico">🏪</span><span>문방구</span></button>
+    <button class="nav-btn" onclick="switchTab('staff', this)"><span class="ico">🧚</span><span>점원채용</span></button>
+    <button class="nav-btn" onclick="switchTab('upgrade', this)"><span class="ico">🎰</span><span>매장꾸미기</span></button>
+    <button class="nav-btn" onclick="switchTab('dict', this)"><span class="ico">📖</span><span>한자수첩</span></button>
+  </div>
+</div>
+
+<!-- 학습 & 터치 쓰기 오버레이 -->
+<div class="overlay" id="missionOverlay">
+  <div class="mission-wrap" id="missionWrap"></div>
+</div>
+
+<!-- 공통 팝업 모달 -->
+<div class="modal-bg" id="appModal">
+  <div class="modal" id="appModalContent"></div>
+</div>
+
+<script>
+// ================= 4개 학교 앞 문방구 지점 =================
+const BRANCHES = [
+  { id: "b1", name: "1호점 · 초등학교 앞 문방구", short: "1호점", reqCost: 0,    reqHanja: 0,  mult: 1.0, desc: "등하굣길 친구들이 모이는 정겨운 본점" },
+  { id: "b2", name: "2호점 · 햇살 팬시점",        short: "2호점", reqCost: 1000, reqHanja: 16, mult: 1.45,desc: "알록달록 캐릭터 학용품이 가득한 팬시점" },
+  { id: "b3", name: "3호점 · 무지개 아트박스",    short: "3호점", reqCost: 3400, reqHanja: 36, mult: 2.1, desc: "미술 도구와 색종이가 모인 창의력 매장" },
+  { id: "b4", name: "4호점 · 로열 문구 백화점",   short: "4호점", reqCost: 8500, reqHanja: 60, mult: 3.0, desc: "동화 마을 최대 규모의 2층 문구 백화점" }
+];
+
+// ================= 20종 팬시·학용품 상품 (상품당 4자 × 20 = 80자) =================
+const ITEMS = [
+  // 1호점 (8급 기초 20자)
+  { id: "p1",  branch: "b1", name: "무지개 연필 세트",   price: 200, pxType: "pencil",   grade: "8급 기초" },
+  { id: "p2",  branch: "b1", name: "딸기 향기 지우개",   price: 240, pxType: "eraser",   grade: "8급 기초" },
+  { id: "p3",  branch: "b1", name: "10색 파스텔 색연필", price: 280, pxType: "crayon",   grade: "8급 기초" },
+  { id: "p4",  branch: "b1", name: "반짝이 요일 스티커", price: 320, pxType: "sticker",  grade: "8급 기초" },
+  { id: "p5",  branch: "b1", name: "자연 관찰 스케치북", price: 370, pxType: "notebook", grade: "8급 기초" },
+  // 2호점 (8급 기초 20자)
+  { id: "p6",  branch: "b2", name: "리본 캐릭터 필통",   price: 300, pxType: "case",     grade: "8급 기초" },
+  { id: "p7",  branch: "b2", name: "우리 가족 사진첩",   price: 340, pxType: "album",    grade: "8급 기초" },
+  { id: "p8",  branch: "b2", name: "하트 자물쇠 다이어리",price: 390, pxType: "diary",    grade: "8급 기초" },
+  { id: "p9",  branch: "b2", name: "학교 준비물 세트",   price: 440, pxType: "bag",      grade: "8급 기초" },
+  { id: "p10", branch: "b2", name: "태극기 왕관 공책",   price: 500, pxType: "notebook", grade: "8급 기초" },
+  // 3호점 (8급 10자 + 7급 기초 10자 = 20자)
+  { id: "p11", branch: "b3", name: "동서남북 나침반",    price: 380, pxType: "compass",  grade: "8급 완성" },
+  { id: "p12", branch: "b3", name: "구름 모양 풀 & 자",  price: 430, pxType: "ruler",    grade: "8급·7급" },
+  { id: "p13", branch: "b3", name: "교문 조립 스탬프",   price: 480, pxType: "stamp",    grade: "8급·7급" },
+  { id: "p14", branch: "b3", name: "무지개 수채화 팔레트",price: 540, pxType: "palette",  grade: "8급·7급" },
+  { id: "p15", branch: "b3", name: "홀로그램 색종이",    price: 600, pxType: "origami",  grade: "7급 기초" },
+  // 4호점 (7급 기초 20자)
+  { id: "p16", branch: "b4", name: "별빛 하늘 메모지",   price: 480, pxType: "memo",     grade: "7급 기초" },
+  { id: "p17", branch: "b4", name: "날씨 요정 마스킹테이프",price: 540,pxType: "tape",    grade: "7급 기초" },
+  { id: "p18", branch: "b4", name: "지구본 & 기차 모형", price: 610, pxType: "globe",    grade: "7급 기초" },
+  { id: "p19", branch: "b4", name: "보석 요술 만화경",   price: 680, pxType: "scope",    grade: "7급 기초" },
+  { id: "p20", branch: "b4", name: "황금 만년필 세트",   price: 780, pxType: "pen",      grade: "7급 기초" }
+];
+
+// ================= 7~8급 초급 한자 80자 (상품당 4자 × 20종) =================
+const HANJA_BANK = [
+  // p1 (무지개 연필 세트)
+  { c: "一", he: "한 일", item: "p1", ex: "통일(統一), 일학년", q: "첫 번째 숫자 하나: [ ? ]학년", p: ["M16,50 L84,50"] },
+  { c: "二", he: "두 이", item: "p1", ex: "이학년, 이등", q: "둘을 뜻하는 숫자: [ ? ]등상", p: ["M24,34 L76,34", "M16,68 L84,68"] },
+  { c: "三", he: "석 삼", item: "p1", ex: "삼각형, 삼월", q: "세 변을 가진 도형: [ ? ]각형", p: ["M22,26 L78,26", "M28,50 L72,50", "M16,75 L84,75"] },
+  { c: "四", he: "넉 사", item: "p1", ex: "사계절, 사각형", q: "네 모서리가 있는 도형: [ ? ]각형", p: ["M20,25 L20,78", "M20,25 L80,25 L80,78", "M42,25 L42,52 L28,62", "M58,25 L58,52 L72,56", "M20,75 L80,75"] },
+
+  // p2 (딸기 향기 지우개)
+  { c: "五", he: "다섯 오", item: "p2", ex: "오월, 오각형", q: "어린이날이 있는 달: [ ? ]월", p: ["M24,24 L78,24", "M48,24 L40,76", "M26,48 L72,48 L66,76", "M16,76 L86,76"] },
+  { c: "六", he: "여섯 육", item: "p2", ex: "육학년, 유월", q: "초등학교 최고 학년: [ ? ]학년", p: ["M50,16 L50,30", "M16,34 L84,34", "M38,48 L20,78", "M62,48 L82,78"] },
+  { c: "七", he: "일곱 칠", item: "p2", ex: "칠월, 칠교놀이", q: "도형 조각 맞추기 놀이: [ ? ]교놀이", p: ["M16,46 L84,38", "M44,18 L44,74 L82,74"] },
+  { c: "八", he: "여덟 팔", item: "p2", ex: "팔월, 팔각형", q: "광복절이 있는 달: [ ? ]월", p: ["M38,30 L18,76", "M56,24 L84,76"] },
+
+  // p3 (10색 파스텔 색연필)
+  { c: "九", he: "아홉 구", item: "p3", ex: "구구단, 구월", q: "곱셈을 외우는 표: [ ? ]구단", p: ["M44,16 L38,54 L18,80", "M22,38 L66,38 L64,74 L84,74"] },
+  { c: "十", he: "열 십", item: "p3", ex: "십원, 십자", q: "9 다음의 숫자: [ ? ]원", p: ["M16,48 L84,48", "M50,16 L50,86"] },
+  { c: "日", he: "날 일", item: "p3", ex: "일요일, 생일", q: "일주일의 첫 요일: [ ? ]요일", p: ["M28,20 L28,82", "M28,20 L72,20 L72,82", "M28,50 L72,50", "M28,80 L72,80"] },
+  { c: "月", he: "달 월", item: "p3", ex: "월요일, 세월", q: "밤하늘에 뜨는 달과 요일: [ ? ]요일", p: ["M32,18 L32,62 L20,84", "M32,18 L70,18 L70,84 L60,76", "M32,40 L70,40", "M32,60 L70,60"] },
+
+  // p4 (반짝이 요일 스티커)
+  { c: "火", he: "불 화", item: "p4", ex: "화요일, 화산", q: "용암이 나오는 불의 산: [ ? ]山", p: ["M24,34 L32,50", "M78,30 L64,48", "M50,16 L46,56 L20,84", "M48,52 L82,84"] },
+  { c: "水", he: "물 수", item: "p4", ex: "수요일, 수영장", q: "시원한 물에서 헤엄치는 곳: [ ? ]영장", p: ["M50,16 L50,84 L40,76", "M20,42 L40,42 L20,72", "M78,32 L58,48", "M54,48 L82,76"] },
+  { c: "木", he: "나무 목", item: "p4", ex: "목요일, 식목일", q: "나무를 심는 날: 식[ ? ]일", p: ["M18,38 L82,38", "M50,14 L50,86", "M50,38 L20,76", "M50,38 L80,76"] },
+  { c: "金", he: "쇠 금", item: "p4", ex: "금요일, 금메달", q: "1등에게 주는 반짝이는 메달: [ ? ]메달", p: ["M50,14 L18,44", "M50,14 L82,44", "M34,40 L66,40", "M24,56 L76,56", "M50,40 L50,82", "M30,64 L38,76", "M70,62 L62,76", "M18,82 L82,82"] },
+
+  // p5 (자연 관찰 스케치북)
+  { c: "土", he: "흙 토", item: "p5", ex: "토요일, 국토", q: "주말이 시작되는 요일: [ ? ]요일", p: ["M24,44 L76,44", "M50,16 L50,80", "M16,80 L84,80"] },
+  { c: "山", he: "뫼 산", item: "p5", ex: "등산, 산맥", q: "높은 산에 오르는 활동: 등[ ? ]", p: ["M50,16 L50,80", "M22,38 L22,80 L78,80", "M78,36 L78,84"] },
+  { c: "川", he: "내 천", item: "p5", ex: "하천, 춘천", q: "시냇물이 흐르는 곳: 하[ ? ]", p: ["M26,22 L26,64 L18,82", "M50,24 L50,76", "M74,18 L74,84"] },
+  { c: "石", he: "돌 석", item: "p5", ex: "보석, 조약돌", q: "반짝이는 귀한 돌: 보[ ? ]", p: ["M18,24 L82,24", "M42,24 L20,66", "M34,52 L34,82", "M34,52 L76,52 L76,82", "M34,80 L76,80"] },
+
+  // p6 (리본 캐릭터 필통)
+  { c: "人", he: "사람 인", item: "p6", ex: "인간, 한국인", q: "우리나라 사람: 한국[ ? ]", p: ["M50,18 L20,82", "M44,42 L82,82"] },
+  { c: "大", he: "큰 대", item: "p6", ex: "대한민국, 대왕", q: "우리가 사는 큰 나라: [ ? ]한민국", p: ["M18,40 L82,40", "M50,16 L46,56 L20,84", "M50,46 L82,84"] },
+  { c: "小", he: "작을 소", item: "p6", ex: "소학교, 소품", q: "아기자기한 작은 물건: [ ? ]품", p: ["M50,16 L50,84 L40,76", "M30,38 L18,68", "M70,38 L82,68"] },
+  { c: "中", he: "가운데 중", item: "p6", ex: "중학교, 중심", q: "한가운데 자리: [ ? ]심", p: ["M22,34 L22,64", "M22,34 L78,34 L78,64", "M22,62 L78,62", "M50,14 L50,88"] },
+
+  // p7 (우리 가족 사진첩)
+  { c: "父", he: "아버지 부", item: "p7", ex: "부모님, 조부", q: "아버지와 어머니: [ ? ]모님", p: ["M36,20 L18,44", "M64,20 L82,44", "M66,38 L22,82", "M34,38 L80,82"] },
+  { c: "母", he: "어머니 모", item: "p7", ex: "부모님, 어머니", q: "나를 낳아주신 어머니: 부[ ? ]님", p: ["M32,22 L28,66 L76,66", "M32,22 L70,22 L66,84 L58,78", "M50,30 L50,42", "M50,52 L50,62", "M16,48 L84,48"] },
+  { c: "兄", he: "형 형", item: "p7", ex: "형제, 사촌형", q: "손위 남자 형제: [ ? ]제", p: ["M30,20 L30,46", "M30,20 L70,20 L70,46", "M30,45 L70,45", "M42,46 L20,84", "M58,46 L58,82 L84,82"] },
+  { c: "弟", he: "아우 제", item: "p7", ex: "형제, 제자", q: "형과 아우: 형[ ? ]", p: ["M34,14 L42,24", "M66,14 L58,24", "M24,28 L76,28 L76,42", "M24,42 L76,42", "M24,42 L22,58 L78,58 L74,80 L66,74", "M50,28 L50,86", "M50,58 L20,82"] },
+
+  // p8 (하트 자물쇠 다이어리)
+  { c: "子", he: "아들 자", item: "p8", ex: "왕자, 자녀", q: "동화 속 멋진 왕자님: 왕[ ? ]", p: ["M26,22 L74,22 L50,44", "M50,44 L50,86 L40,78", "M16,54 L84,54"] },
+  { c: "女", he: "계집 여", item: "p8", ex: "여자, 소녀", q: "귀여운 여자 어린이: 소[ ? ]", p: ["M46,16 L32,58 L76,78", "M66,38 L22,82", "M16,44 L84,44"] },
+  { c: "男", he: "사내 남", item: "p8", ex: "남자, 소년", q: "남자와 여자: [ ? ]녀", p: ["M26,18 L26,48", "M26,18 L74,18 L74,48", "M50,18 L50,48", "M26,33 L74,33", "M26,48 L74,48", "M22,62 L76,62 L70,84 L62,78", "M50,52 L22,84"] },
+  { c: "友", he: "벗 우", item: "p8", ex: "우정, 친구", q: "단짝 친구와의 우정: [ ? ]정", p: ["M20,34 L80,34", "M48,16 L40,56 L18,84", "M38,48 L74,48 L30,84", "M42,56 L82,84"] },
+
+  // p9 (학교 준비물 세트)
+  { c: "學", he: "배울 학", item: "p9", ex: "학교, 수학", q: "열심히 공부하는 학교: [ ? ]교", p: ["M46,14 L38,24", "M38,24 L38,44", "M38,34 L46,34", "M56,22 L48,32", "M48,22 L56,32", "M56,34 L48,42", "M48,34 L56,42", "M22,18 L32,24", "M22,22 L22,44", "M22,34 L32,34", "M64,20 L78,20 L78,44", "M64,33 L78,33", "M18,48 L18,60", "M18,48 L82,48 L78,60", "M34,58 L64,58 L50,68 L50,86 L42,80", "M18,72 L82,72"] },
+  { c: "校", he: "학교 교", item: "p9", ex: "학교, 교실", q: "친구들과 공부하는 방: [ ? ]실", p: ["M16,36 L42,36", "M30,16 L30,86", "M30,36 L16,68", "M30,44 L42,60", "M64,16 L64,28", "M46,30 L84,30", "M58,36 L46,52", "M70,36 L82,52", "M72,50 L46,84", "M54,50 L84,84"] },
+  { c: "先", he: "먼저 선", item: "p9", ex: "선생님, 우선", q: "우리를 가르쳐 주시는 분: [ ? ]생님", p: ["M34,20 L22,44", "M28,34 L76,34", "M50,16 L50,54", "M16,54 L84,54", "M42,54 L20,84", "M58,54 L58,82 L84,82"] },
+  { c: "生", he: "날 생", item: "p9", ex: "학생, 생일", q: "학교에 다니는 어린이: 학[ ? ]", p: ["M32,20 L20,48", "M28,36 L78,36", "M26,58 L74,58", "M50,16 L50,82", "M16,82 L84,82"] },
+
+  // p10 (태극기 왕관 공책)
+  { c: "韓", he: "나라 한", item: "p10", ex: "한국, 한글", q: "우리가 사는 대한민국: 대[ ? ]민국", p: ["M18,24 L44,24", "M31,14 L31,34", "M20,34 L20,56", "M20,34 L42,34 L42,56", "M20,45 L42,45", "M20,56 L42,56", "M16,68 L46,68", "M31,56 L31,86", "M56,22 L76,22 L74,34", "M52,34 L82,34", "M54,44 L78,44 L78,56 L54,56", "M50,68 L84,68", "M66,14 L66,86"] },
+  { c: "國", he: "나라 국", item: "p10", ex: "한국, 국기", q: "태극기는 우리나라 깃발: [ ? ]기", p: ["M20,18 L20,84", "M20,18 L80,18 L80,84", "M30,30 L70,30", "M30,42 L30,56", "M30,42 L48,42 L48,56", "M30,56 L48,56", "M28,68 L50,64", "M56,24 L66,68 L74,74", "M70,46 L52,72", "M64,22 L70,28", "M20,82 L80,82"] },
+  { c: "民", he: "백성 민", item: "p10", ex: "국민, 민속촌", q: "나라의 주인인 백성: 국[ ? ]", p: ["M26,20 L74,20 L74,38", "M26,38 L74,38", "M26,20 L26,82 L52,70", "M26,54 L78,54", "M52,38 L66,74 L84,84"] },
+  { c: "王", he: "임금 왕", item: "p10", ex: "왕관, 여왕", q: "임금님이 쓰는 반짝이는 왕관: [ ? ]관", p: ["M22,22 L78,22", "M26,50 L74,50", "M50,22 L50,80", "M16,80 L84,80"] },
+
+  // p11 (동서남북 나침반)
+  { c: "東", he: "동녘 동", item: "p11", ex: "동해, 동쪽", q: "해가 뜨는 쪽 바다: [ ? ]해", p: ["M24,24 L76,24", "M26,36 L26,60", "M26,36 L74,36 L74,60", "M26,48 L74,48", "M26,60 L74,60", "M50,14 L50,88", "M50,60 L20,84", "M50,60 L80,84"] },
+  { c: "西", he: "서녘 서", item: "p11", ex: "서해, 서쪽", q: "해가 지는 쪽 바다: [ ? ]해", p: ["M18,22 L82,22", "M22,40 L22,82", "M22,40 L78,40 L78,82", "M42,22 L42,58 L30,68", "M58,22 L58,60 L72,60", "M22,80 L78,80"] },
+  { c: "南", he: "남녘 남", item: "p11", ex: "남극, 남쪽", q: "지도에서 아래쪽 방향: [ ? ]쪽", p: ["M20,26 L80,26", "M50,14 L50,38", "M22,38 L22,84", "M22,38 L78,38 L78,84 L70,78", "M38,42 L46,52", "M62,42 L54,52", "M32,54 L68,54", "M30,68 L70,68", "M50,54 L50,84"] },
+  { c: "北", he: "북녘 북", item: "p11", ex: "북극, 북쪽", q: "북극곰이 사는 곳: [ ? ]극", p: ["M18,44 L40,44", "M40,18 L40,72", "M16,78 L44,66", "M82,36 L60,48", "M60,18 L60,76 L84,76"] },
+
+  // p12 (구름 모양 풀 & 자)
+  { c: "上", he: "위 상", item: "p12", ex: "옥상, 위아래", q: "건물 맨 꼭대기 위쪽: 옥[ ? ]", p: ["M50,18 L50,80", "M50,46 L78,46", "M16,80 L84,80"] },
+  { c: "下", he: "아래 하", item: "p12", ex: "지하철, 아래", q: "땅 아래로 달리는 열차: 지[ ? ]철", p: ["M16,22 L84,22", "M50,22 L50,84", "M52,46 L76,60"] },
+  { c: "左", he: "왼 좌", item: "p12", ex: "좌우, 좌회전", q: "왼쪽과 오른쪽: [ ? ]우", p: ["M18,34 L82,34", "M48,16 L36,56 L16,82", "M38,54 L76,54", "M58,54 L58,82", "M32,82 L84,82"] },
+  { c: "右", he: "오른 우", item: "p12", ex: "좌우, 우회전", q: "왼쪽과 오른쪽: 좌[ ? ]", p: ["M18,34 L82,34", "M48,16 L36,56 L16,82", "M38,54 L38,82", "M38,54 L78,54 L78,82", "M38,80 L78,80"] },
+
+  // p13 (교문 조립 스탬프)
+  { c: "年", he: "해 년", item: "p13", ex: "새해, 학년", q: "올해는 몇 학년일까요: 학[ ? ]", p: ["M36,16 L20,42", "M30,28 L78,28", "M28,46 L74,46", "M32,46 L32,64", "M16,64 L84,64", "M54,28 L54,86"] },
+  { c: "門", he: "문 문", item: "p13", ex: "교문, 정문", q: "학교에 들어가는 큰 문: 교[ ? ]", p: ["M20,18 L20,84", "M20,18 L44,18 L44,48", "M20,33 L44,33", "M20,48 L44,48", "M56,18 L56,48", "M56,18 L80,18 L80,84 L72,78", "M56,33 L80,33", "M56,48 L80,48"] },
+  { c: "字", he: "글자 자", item: "p13", ex: "한자, 숫자", q: "글을 적는 부호: 글[ ? ]", p: ["M50,14 L50,26", "M20,28 L20,42", "M20,28 L80,28 L76,42", "M32,44 L68,44 L50,56", "M50,56 L50,86 L42,80", "M18,66 L82,66"] },
+  { c: "文", he: "글월 문", item: "p13", ex: "문방구, 국어작문", q: "학용품을 파는 가게: [ ? ]방구", p: ["M50,14 L50,28", "M16,30 L84,30", "M66,30 L48,62 L20,84", "M32,42 L82,84"] },
+
+  // p14 (무지개 수채화 팔레트)
+  { c: "白", he: "흰 백", item: "p14", ex: "백설기, 하얀색", q: "하얀 눈처럼 깨끗한 색: [ ? ]색", p: ["M50,14 L42,28", "M26,28 L26,82", "M26,28 L74,28 L74,82", "M26,54 L74,54", "M26,80 L74,80"] },
+  { c: "靑", he: "푸를 청", item: "p14", ex: "청색, 청춘", q: "푸른 하늘과 바다의 색: [ ? ]색", p: ["M24,22 L76,22", "M28,34 L72,34", "M50,14 L50,44", "M18,44 L82,44", "M32,54 L32,84", "M32,54 L68,54 L68,84 L60,78", "M32,64 L68,64", "M32,74 L68,74"] },
+  { c: "赤", he: "붉을 적", item: "p14", ex: "적십자, 붉은색", q: "빨간색을 뜻하는 한자: [ ? ]십자", p: ["M24,26 L76,26", "M50,14 L50,42", "M16,42 L84,42", "M42,42 L40,68 L28,84", "M58,42 L58,84 L50,78", "M30,54 L20,72", "M70,54 L80,72"] },
+  { c: "黃", he: "누를 황", item: "p14", ex: "황금, 노란색", q: "노란 빛깔의 반짝이는 금: [ ? ]금", p: ["M18,24 L82,24", "M36,14 L36,34", "M64,14 L64,34", "M24,36 L76,36", "M26,46 L26,70", "M26,46 L74,46 L74,70", "M26,58 L74,58", "M26,70 L74,70", "M50,36 L50,70", "M40,74 L22,86", "M60,74 L78,86"] },
+
+  // p15 (홀로그램 색종이)
+  { c: "色", he: "빛 색", item: "p15", ex: "색종이, 색연필", q: "알록달록 예쁜 종이: [ ? ]종이", p: ["M42,14 L24,36", "M38,22 L64,22 L54,36", "M26,38 L74,38 L74,60", "M50,38 L50,60", "M26,60 L74,60", "M26,38 L26,80 L82,80 L82,68"] },
+  { c: "花", he: "꽃 화", item: "p15", ex: "화분, 꽃잎", q: "예쁜 꽃을 심는 화분: [ ? ]분", p: ["M18,26 L82,26", "M36,16 L36,36", "M64,16 L64,36", "M38,40 L20,62", "M30,52 L30,84", "M78,44 L54,60", "M54,40 L54,82 L82,82 L82,70"] },
+  { c: "草", he: "풀 초", item: "p15", ex: "잡초, 풀잎", q: "푸른 잔디와 풀: 화[ ? ]", p: ["M18,22 L82,22", "M36,14 L36,30", "M64,14 L64,30", "M28,34 L28,56", "M28,34 L72,34 L72,56", "M28,45 L72,45", "M28,56 L72,56", "M16,68 L84,68", "M50,56 L50,86"] },
+  { c: "林", he: "수풀 림", item: "p15", ex: "산림, 숲", q: "나무가 많이 모인 수풀: 산[ ? ]", p: ["M16,38 L44,38", "M32,16 L32,84", "M32,38 L16,72", "M32,44 L44,64", "M52,38 L84,38", "M68,16 L68,84", "M68,38 L50,72", "M68,42 L86,74"] },
+
+  // p16 (별빛 하늘 메모지)
+  { c: "天", he: "하늘 천", item: "p16", ex: "천국, 천지", q: "파랗고 높은 하늘: [ ? ]지", p: ["M24,24 L76,24", "M18,46 L82,46", "M50,24 L46,58 L20,84", "M50,48 L82,84"] },
+  { c: "地", he: "땅 지", item: "p16", ex: "지구, 지도", q: "우리가 발을 딛고 사는 땅: [ ? ]구", p: ["M16,42 L40,42", "M28,20 L28,74", "M16,78 L42,68", "M42,48 L80,36 L76,64 L68,58", "M62,18 L62,70", "M48,30 L48,80 L84,80"] },
+  { c: "空", he: "빌 공", item: "p16", ex: "공책, 공항", q: "글씨를 쓰는 빈 책: [ ? ]책", p: ["M50,14 L50,26", "M20,28 L20,42", "M20,28 L80,28 L76,42", "M40,34 L24,50", "M60,34 L76,48", "M28,56 L72,56", "M50,56 L50,82", "M20,82 L80,82"] },
+  { c: "氣", he: "기운 기", item: "p16", ex: "기분, 공기", q: "오늘 기분이 정말 좋아요: [ ? ]분", p: ["M34,14 L20,36", "M32,24 L76,24", "M28,34 L72,34", "M20,44 L74,44 L78,84 L86,78", "M30,52 L38,60", "M62,50 L54,60", "M24,64 L66,64", "M46,48 L46,84", "M46,64 L24,82", "M46,66 L66,80"] },
+
+  // p17 (날씨 요정 마스킹테이프)
+  { c: "風", he: "바람 풍", item: "p17", ex: "선풍기, 바람", q: "시원한 바람을 일으키는 기계: 선[ ? ]기", p: ["M24,20 L20,82", "M24,20 L76,20 L78,82 L86,76", "M62,28 L38,34", "M34,42 L34,58", "M34,42 L66,42 L66,58", "M34,58 L66,58", "M50,32 L50,74", "M30,78 L66,72", "M60,64 L70,80"] },
+  { c: "雨", he: "비 우", item: "p17", ex: "우산, 소나기", q: "비 오는 날 쓰고 가는 물건: [ ? ]산", p: ["M20,22 L80,22", "M20,38 L20,82", "M20,38 L80,38 L80,82 L72,76", "M50,22 L50,82", "M30,48 L40,56", "M30,64 L40,72", "M60,48 L70,56", "M60,64 L70,72"] },
+  { c: "雲", he: "구름 운", item: "p17", ex: "백운, 구름", q: "뭉게뭉게 떠다니는 흰 구름: 백[ ? ]", p: ["M24,18 L76,18", "M18,28 L18,42", "M18,28 L82,28 L80,42", "M50,18 L50,46", "M28,35 L40,35", "M28,42 L40,42", "M60,35 L72,35", "M60,42 L72,42", "M28,54 L72,54", "M18,66 L82,66", "M46,66 L28,82 L74,80", "M64,72 L78,84"] },
+  { c: "電", he: "번개 전", item: "p17", ex: "전기, 전화기", q: "전기로 켜지는 밝은 불빛: [ ? ]기", p: ["M24,18 L76,18", "M18,28 L18,42", "M18,28 L82,28 L80,42", "M50,18 L50,46", "M28,35 L40,35", "M28,42 L40,42", "M60,35 L72,35", "M60,42 L72,42", "M26,52 L26,74", "M26,52 L74,52 L74,74", "M26,63 L74,63", "M26,74 L74,74", "M50,52 L50,84 L82,84"] },
+
+  // p18 (지구본 & 기차 모형)
+  { c: "車", he: "수레 차", item: "p18", ex: "자동차, 기차", q: "바퀴가 굴러가는 자동차: 자동[ ? ]", p: ["M22,24 L78,24", "M26,36 L26,60", "M26,36 L74,36 L74,60", "M26,48 L74,48", "M26,60 L74,60", "M16,72 L84,72", "M50,14 L50,88"] },
+  { c: "道", he: "길 도", item: "p18", ex: "도로, 인도", q: "자동차가 달리는 넓은 길: [ ? ]로", p: ["M48,16 L54,24", "M68,16 L62,24", "M40,28 L82,28", "M60,28 L56,36", "M46,36 L46,72", "M46,36 L76,36 L76,72", "M46,48 L76,48", "M46,60 L76,60", "M46,72 L76,72", "M20,22 L30,32", "M18,46 L30,46 L24,62 L32,74", "M16,80 L32,74 L86,84"] },
+  { c: "海", he: "바다 해", item: "p18", ex: "동해, 바닷물", q: "파도가 치는 넓은 바다: 동[ ? ]", p: ["M20,22 L30,30", "M16,44 L28,52", "M18,82 L30,62", "M48,16 L38,36", "M44,26 L82,26", "M44,38 L40,70 L80,70", "M44,38 L74,38 L70,84 L62,78", "M58,44 L58,52", "M58,58 L58,66", "M34,54 L84,54"] },
+  { c: "江", he: "강 강", item: "p18", ex: "한강, 강물", q: "서울을 흐르는 큰 강: 한[ ? ]", p: ["M22,22 L32,30", "M18,44 L30,52", "M20,82 L32,62", "M42,26 L80,26", "M62,26 L62,78", "M38,78 L84,78"] },
+
+  // p19 (보석 요술 만화경)
+  { c: "目", he: "눈 목", item: "p19", ex: "목표, 주목", q: "이루고 싶은 목표: [ ? ]표", p: ["M30,18 L30,82", "M30,18 L70,18 L70,82", "M30,39 L70,39", "M30,60 L70,60", "M30,80 L70,80"] },
+  { c: "耳", he: "귀 이", item: "p19", ex: "이목구비, 귀", q: "소리를 잘 듣는 귀: [ ? ]목구비", p: ["M20,20 L80,20", "M32,20 L32,68", "M32,36 L68,36", "M32,52 L68,52", "M18,72 L76,62", "M68,20 L68,86"] },
+  { c: "口", he: "입 구", item: "p19", ex: "입구, 출구", q: "안으로 들어가는 문: 입[ ? ]", p: ["M24,26 L24,76", "M24,26 L76,26 L76,76", "M24,74 L76,74"] },
+  { c: "手", he: "손 수", item: "p19", ex: "박수, 손수건", q: "손을 마주쳐 치는 박수: 박[ ? ]", p: ["M68,18 L26,28", "M22,42 L78,42", "M16,58 L84,58", "M50,24 L50,84 L40,78"] },
+
+  // p20 (황금 만년필 세트)
+  { c: "足", he: "발 족", item: "p20", ex: "족구, 만족", q: "발로 공을 차는 운동: [ ? ]구", p: ["M30,18 L30,42", "M30,18 L70,18 L70,42", "M30,42 L70,42", "M50,42 L50,74", "M50,56 L74,56", "M32,52 L20,82", "M28,66 L82,84"] },
+  { c: "心", he: "마음 심", item: "p20", ex: "중심, 마음씨", q: "착하고 예쁜 마음: 중[ ? ]", p: ["M22,52 L16,74", "M34,36 L34,78 L72,78 L72,66", "M48,28 L56,44", "M74,42 L84,60"] },
+  { c: "書", he: "글 서", item: "p20", ex: "도서관, 독서", q: "책을 빌리고 읽는 곳: 도[ ? ]관", p: ["M26,24 L74,24 L74,44", "M16,34 L84,34", "M26,44 L74,44", "M24,54 L76,54", "M50,14 L50,54", "M30,62 L30,84", "M30,62 L70,62 L70,84", "M30,73 L70,73", "M30,84 L70,84"] },
+  { c: "讀", he: "읽을 독", item: "p20", ex: "독서, 낭독", q: "재미있는 동화책을 읽음: [ ? ]서", p: ["M26,16 L26,24", "M14,30 L38,30", "M18,42 L34,42", "M18,54 L34,54", "M18,66 L34,66 L34,82 L18,82", "M46,22 L80,22", "M63,14 L63,32", "M44,34 L82,34", "M46,44 L80,44 L80,68 L46,68 L46,44", "M56,44 L56,68", "M68,44 L68,68", "M48,56 L78,56", "M56,72 L44,84", "M70,72 L82,84"] }
+];
+
+// ================= 문방구 업그레이드 3종 =================
+const SHOP_UPGRADES = [
+  {
+    key: "interior", name: "문방구 인테리어", ico: "🏪",
+    items: [
+      { name: "나무 진열대 문방구",   ico: "🪵", cost: 0,    val: 1.0, note: "판매가 x1.0 · 기본 진열" },
+      { name: "파스텔 팬시 진열대",   ico: "🎀", cost: 340,  val: 1.25,note: "판매가 x1.25 · 리본 장식" },
+      { name: "무지개 네온 간판",     ico: "🌈", cost: 980,  val: 1.55,note: "판매가 x1.55 · 네온 간판" },
+      { name: "별빛 샹들리에 홀",     ico: "✨", cost: 2400, val: 2.0, note: "판매가 x2.0 · 고급 진열장" },
+      { name: "2층 로열 문구 백화점", ico: "👑", cost: 5800, val: 2.8, note: "판매가 x2.8 · 최고급 매장" }
+    ]
+  },
+  {
+    key: "gacha", name: "문방구 앞 뽑기 기계", ico: "🎰",
+    items: [
+      { name: "뽑기 기계 미설치",       ico: "➖", cost: 0,    val: 0,   note: "뽑기 수익 $0" },
+      { name: "100원 동전 캡슐 뽑기",  ico: "🔮", cost: 280,  val: 45,  note: "영업당 뽑기 수익 +$45" },
+      { name: "띠부띠부실 스티커 자판기",ico: "🏷️", cost: 820,  val: 95,  note: "영업당 뽑기 수익 +$95" },
+      { name: "무지개 왕구슬 뽑기",     ico: "🎱", cost: 2000, val: 170, note: "영업당 뽑기 수익 +$170" },
+      { name: "미니 인형뽑기 기계",     ico: "🧸", cost: 4800, val: 280, note: "영업당 뽑기 수익 +$280" }
+    ]
+  },
+  {
+    key: "craft", name: "포장 & 스탬프 제작 기술", ico: "🎁",
+    items: [
+      { name: "기본 투명 비닐봉투",   ico: "🛍️", cost: 0,    val: 0,  note: "완주 보너스 +0%" },
+      { name: "귀여운 캐릭터 쇼핑백", ico: "🐰", cost: 300,  val: 15, note: "완주 보너스 +15%" },
+      { name: "핑크 리본 선물 포장",  ico: "🎀", cost: 900,  val: 35, note: "완주 보너스 +35%" },
+      { name: "수제 이름표 스탬프기", ico: "🔖", cost: 2200, val: 60, note: "완주 보너스 +60%" },
+      { name: "황금 홀로그램 제작기", ico: "💎", cost: 5000, val: 95, note: "완주 보너스 +95%" }
+    ]
+  }
+];
+
+// ================= 요정 점원 채용 =================
+const STAFF_LIST = [
+  { id: "st1", name: "견습 점원 포포", role: "진열대 정리 담당",   cost: 280,  bonus: 35,  shield: 0, hair: "#ffd166", dress: "#5ce1e6", desc: "영업마다 진열 보너스 +$35" },
+  { id: "st2", name: "뽑기 요정 모모", role: "캡슐 뽑기 관리",     cost: 880,  bonus: 70,  shield: 1, hair: "#ffafcc", dress: "#ffd166", desc: "오답 실드 1회 · 보너스 +$70" },
+  { id: "st3", name: "포장 요정 루비", role: "리본 선물 포장 담당",cost: 2200, bonus: 120, shield: 2, hair: "#cdb4db", dress: "#ff7eb6", desc: "오답 실드 2회 · 보너스 +$120" },
+  { id: "st4", name: "총괄 점장 피치", role: "지점 총괄 관리",     cost: 5000, bonus: 200, shield: 3, hair: "#ff8fab", dress: "#5ce1a6", desc: "오답 실드 3회 · 보너스 +$200" }
+];
+
+const DEFAULT_STATE = {
+  shopName: "무지개한자문방구",
+  money: 220,
+  level: 1,
+  xp: 0,
+  itemProgress: { p1: 0 }, // 0:디자인, 1:진열입고, 2:계산대출시, 3:판매중
+  unlockedBranches: ["b1"],
+  selectedBranch: "b1",
+  upgrades: { interior: 1, gacha: 1, craft: 1 },
+  hiredStaff: [],
+  masteredHanja: [],
+  excludedHanja: [],
+  activeEvent: null,       // null | "bulk_order" | "gacha_empty"
+  runsSinceEvent: 0,
+  chanceTickets: 0,
+  lastPlayDate: null,
+  streakDays: 0
+};
+
+let state = loadState();
+let currentTab = "shop";
+let visualTab = "hall";
+let dictFilter = "all";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("hanja_fancy_shop_v1");
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const p = JSON.parse(raw);
+    return {
+      ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+      ...p,
+      itemProgress: p.itemProgress || { p1: 0 },
+      unlockedBranches: p.unlockedBranches || ["b1"],
+      upgrades: { ...DEFAULT_STATE.upgrades, ...(p.upgrades || {}) },
+      hiredStaff: p.hiredStaff || [],
+      masteredHanja: p.masteredHanja || [],
+      excludedHanja: p.excludedHanja || []
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+function saveState() {
+  try { localStorage.setItem("hanja_fancy_shop_v1", JSON.stringify(state)); } catch (e) {}
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function getYesterdayStr() {
+  const d = new Date(Date.now() - 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getCompletedItems() { return ITEMS.filter(it => (state.itemProgress[it.id] || 0) >= 3); }
+function isItemUnlocked(itemObj) {
+  if (!state.unlockedBranches.includes(itemObj.branch)) return false;
+  const bItems = ITEMS.filter(it => it.branch === itemObj.branch);
+  const idx = bItems.findIndex(it => it.id === itemObj.id);
+  if (idx === 0) return true;
+  return (state.itemProgress[bItems[idx - 1].id] || 0) >= 3;
+}
+function getItemHanja(itemId) { return HANJA_BANK.filter(h => h.item === itemId); }
+function getUpgradeItem(key) {
+  const u = SHOP_UPGRADES.find(x => x.key === key);
+  const lv = state.upgrades[key] || 1;
+  return u.items[Math.min(lv - 1, u.items.length - 1)];
+}
+function getBranchMult() {
+  const maxLv = state.unlockedBranches.length;
+  return BRANCHES[Math.min(maxLv - 1, BRANCHES.length - 1)].mult;
+}
+function getStaffStats() {
+  let bonus = 0, shield = 0;
+  state.hiredStaff.forEach(sid => {
+    const st = STAFF_LIST.find(x => x.id === sid);
+    if (st) { bonus += st.bonus; shield = Math.max(shield, st.shield); }
+  });
+  return { bonus, shield };
+}
+function xpNeeded(lv) { return 90 + (lv - 1) * 50; }
+
+// Web Audio & Korean TTS
+let audioCtx = null;
+function playTone(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === "ok" || type === "stroke" || type === "goldStroke") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(type === "goldStroke" ? 784 : type === "stroke" ? 620 : 523.25, now);
+      if (type === "ok") {
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+      }
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === "wrong") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === "win") {
+      osc.type = "sine";
+      [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.09));
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now); osc.stop(now + 0.46);
+    }
+  } catch (e) {}
+}
+
+function speakKo(text, rate = 0.92) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR";
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function showModal(html) {
+  document.getElementById("appModalContent").innerHTML = html;
+  document.getElementById("appModal").classList.add("show");
+}
+function closeModal() {
+  document.getElementById("appModal").classList.remove("show");
+}
+
+function showCompareModal(title, beforeObj, afterObj, msg) {
+  playTone("win");
+  showModal(`
+    <h2>✨ ${title} 완료!</h2>
+    <div class="modal-sub">${msg}</div>
+    <div class="compare-box">
+      <div class="cmp-col">
+        <div class="ico">${beforeObj.ico}</div>
+        <strong>${beforeObj.name}</strong>
+        <span>${beforeObj.note}</span>
+      </div>
+      <div style="font-size:20px; color:var(--gold); font-weight:900;">➡</div>
+      <div class="cmp-col after">
+        <div class="ico">${afterObj.ico}</div>
+        <strong>${afterObj.name}</strong>
+        <span>${afterObj.note}</span>
+      </div>
+    </div>
+    <button class="modal-btn" onclick="closeModal()">확인 (문방구에 반영됨!)</button>
+  `);
+}
+
+function renameShop() {
+  const n = prompt("나만의 문방구 이름을 입력하세요!", state.shopName);
+  if (n && n.trim()) {
+    state.shopName = n.trim().slice(0, 14);
+    saveState();
+    renderHeader();
+  }
+}
+
+function renderHeader() {
+  document.getElementById("shopName").textContent = state.shopName;
+  document.getElementById("moneyText").textContent = state.money.toLocaleString();
+  document.getElementById("lvText").textContent = `LV.${state.level}`;
+  const todayDone = state.lastPlayDate === getTodayStr();
+  document.getElementById("streakText").textContent = todayDone ? `✅ ${state.streakDays}일 출석` : `🔥 ${state.streakDays}일 연속`;
+  const need = xpNeeded(state.level);
+  const pct = Math.min(100, Math.round((state.xp / need) * 100));
+  document.getElementById("xpFill").style.width = pct + "%";
+  document.getElementById("xpText").textContent = `${state.xp}/${need}`;
+}
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (el) el.classList.add("active");
+  renderMain();
+}
+
+// ================= 16비트 동화풍 픽셀 문방구 렌더러 =================
+const PX_STATIONERY = {
+  pencil:   [".......RR.", "......RYY.", ".....RYY..", "....RYY...", "...RYY....", "..BYY.....", ".BBY......", "BB........", "..........", ".........."],
+  eraser:   ["..........", "...PPPP...", "..PPPPPP..", "..PWWWWP..", "..CCCCCC..", "..CCCCCC..", "...CCCC...", "..........", "..........", ".........."],
+  crayon:   ["..........", "..R.Y.G.C.", "..R.Y.G.C.", ".RRRRGGGG.", ".RRRRGGGG.", ".YYYYCCCC.", ".YYYYCCCC.", "..........", "..........", ".........."],
+  sticker:  ["....YY....", "...YYYY...", ".YYYYYYYY.", "..YYYYYY..", "...YYYY...", "..YY..YY..", ".YY....YY.", "..........", "..........", ".........."],
+  notebook: ["..PPPPPP..", "..PWWWWP..", "..PWWWWP..", "..PPPPPP..", "..PWWWWP..", "..PWWWWP..", "..PPPPPP..", "..........", "..........", ".........."],
+  case:     ["..........", "....PP....", "..CCCCCC..", ".CWWWWWWC.", ".CPPPPPPC.", ".CWWWWWWC.", "..CCCCCC..", "..........", "..........", ".........."],
+  album:    ["..YYYYYY..", "..YRRRRRY.", "..YRWWWRY.", "..YRRRRRY.", "..YYYYYY..", "..YYYYYY..", "..........", "..........", "..........", ".........."],
+  diary:    ["..PPPPPP..", "..PRRRRPP.", "..PRRRRPP.", "..PPPYYPP.", "..PPPYYPP.", "..PPPPPP..", "..PPPPPP..", "..........", "..........", ".........."],
+  bag:      ["...BBBB...", "..B....B..", ".CCCCCCCC.", ".CWWWWWWC.", ".CPPPPPPC.", ".CCCCCCCC.", ".CCCCCCCC.", "..........", "..........", ".........."],
+  compass:  ["...YYYY...", "..YWWWWY..", ".YWWRRWWY.", ".YWWCCWWY.", "..YWWWWY..", "...YYYY...", "..........", "..........", "..........", ".........."],
+  ruler:    ["..........", "..........", ".YYYYYYYY.", ".YBYBYBYB.", ".YYYYYYYY.", "..........", "..........", "..........", "..........", ".........."],
+  stamp:    ["...PPPP...", "...PPPP...", "....BB....", "....BB....", "..CCCCCC..", "..CCCCCC..", "..WWWWWW..", "..........", "..........", ".........."],
+  palette:  ["..WWWWWW..", ".WWRWWYWW.", ".WWWWWWWW.", ".WWGWWCWW.", ".WWPWWWWW.", "..WWWWWW..", "..........", "..........", ".........."],
+  origami:  ["....PP....", "...PPPP...", "..PPPPPP..", ".CCCCCCCC.", "..CCCCCC..", "...CCCC...", "....CC....", "..........", "..........", ".........."],
+  memo:     ["...YYYY...", "..YYYYYY..", "..YWWWWY..", "..YWWWWY..", "..YYYYYY..", "...YYYY...", "..........", "..........", ".........."],
+  tape:     ["..........", "..PPPPPP..", ".PPWWWWPP.", ".PPWWWWPP.", "..PPPPPP..", "..........", "..........", "..........", "..........", ".........."],
+  globe:    ["...CCCC...", "..CGGGCC..", "..CGCCGC..", "..CCGGCC..", "...CCCC...", "....YY....", "..YYYYYY..", "..........", "..........", ".........."],
+  scope:    ["......PP..", ".....PPP..", "....CCC...", "...CCC....", "..YYY.....", ".YYY......", "..........", "..........", "..........", ".........."],
+  pen:      [".......YY.", "......YYY.", ".....CCC..", "....CCC...", "...CCC....", "..YYY.....", ".YY.......", "..........", "..........", ".........."]
+};
+
+const PX_PAL = {
+  W: "#ffffff", P: "#ff7eb6", R: "#ff4d6d", Y: "#ffd166",
+  B: "#8d5524", C: "#5ce1e6", G: "#5ce1a6"
+};
+
+function drawPixelItem(ctx, type, ox, oy, scale, locked = false) {
+  const grid = PX_STATIONERY[type] || PX_STATIONERY.pencil;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      const ch = grid[r][c];
+      if (ch === ".") continue;
+      ctx.fillStyle = locked ? "#3b4375" : (PX_PAL[ch] || "#fff");
+      ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+    }
+  }
+}
+
+function drawPixelCharacter(ctx, x, y, scale, hairCol, outfitCol, hasBag = false, stepFrame = 0) {
+  const px = (gx, gy, w, h, col) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x + gx * scale), Math.round(y + gy * scale), w * scale, h * scale);
+  };
+  px(2, 13, 8, 1, "rgba(0,0,0,0.35)");
+  // 리본 or 모자
+  px(3, 1, 2, 1, "#ff7eb6");
+  px(7, 1, 2, 1, "#ff7eb6");
+  // 머리 & 얼굴
+  px(2, 2, 8, 5, hairCol);
+  px(3, 3, 6, 4, "#ffe5d9");
+  px(4, 5, 1, 1, "#1b1f3b");
+  px(7, 5, 1, 1, "#1b1f3b");
+  px(3, 6, 1, 1, "#ff8fab");
+  px(8, 6, 1, 1, "#ff8fab");
+  // 책가방 (학생 손님)
+  if (hasBag) px(10, 7, 2, 4, "#ff4d6d");
+  // 의상
+  px(2, 7, 8, 4, outfitCol);
+  px(1, 8, 1, 2, "#ffe5d9");
+  px(10, 8, 1, 2, "#ffe5d9");
+  if (stepFrame % 2 === 0) {
+    px(3, 11, 2, 2, "#3d405b");
+    px(7, 11, 2, 2, "#3d405b");
+  } else {
+    px(4, 11, 2, 2, "#3d405b");
+    px(6, 11, 2, 2, "#3d405b");
+  }
+}
+
+let hallAnimId = null;
+let hallTick = 0;
+
+function stopHallAnim() {
+  if (hallAnimId) {
+    cancelAnimationFrame(hallAnimId);
+    hallAnimId = null;
+  }
+}
+
+// 1) 문방구 홀 실시간 도트 애니메이션
+function startPixelShopCanvas() {
+  stopHallAnim();
+  const canvas = document.getElementById("pxShopCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  const intLv = state.upgrades.interior || 1;
+  const gachaLv = state.upgrades.gacha || 1;
+  const doneCnt = getCompletedItems().length;
+
+  const actors = [
+    { x: 40, y: 54, tx: 105, ty: 54, hair: "#ffd166", outfit: "#ff7eb6", bag: false, speed: 0.34 }
+  ];
+  state.hiredStaff.forEach((sid, idx) => {
+    const st = STAFF_LIST.find(x => x.id === sid);
+    if (st) {
+      actors.push({
+        x: 80 + idx * 32, y: 66 + (idx % 2) * 14,
+        tx: 165 + idx * 26, ty: 66 + (idx % 2) * 14,
+        hair: st.hair, outfit: st.dress, bag: false, speed: 0.28 + idx * 0.03
+      });
+    }
+  });
+
+  // 책가방 멘 초등학생 손님들
+  const students = [
+    { x: 185, y: 82, hair: "#3d405b", outfit: "#5ce1e6" },
+    { x: 245, y: 98, hair: "#8d5524", outfit: "#ffd166" }
+  ];
+  if (intLv >= 2) students.push({ x: 295, y: 80, hair: "#6d597a", outfit: "#ffafcc" });
+  if (intLv >= 4) students.push({ x: 215, y: 118, hair: "#2b2d42", outfit: "#5ce1a6" });
+
+  function renderFrame() {
+    hallTick++;
+    ctx.clearRect(0, 0, 340, 165);
+
+    // 벽면
+    ctx.fillStyle = intLv >= 4 ? "#362b5c" : intLv >= 2 ? "#2d325e" : "#262b4f";
+    ctx.fillRect(0, 0, 340, 46);
+    ctx.fillStyle = intLv >= 3 ? "#ff7eb6" : "#5ce1e6";
+    ctx.fillRect(0, 44, 340, 3);
+
+    // 바닥 타일
+    const tA = intLv >= 3 ? "#eef4ff" : "#e6ccb2";
+    const tB = intLv >= 3 ? "#d8e2ff" : "#ddb892";
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 22; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? tA : tB;
+        ctx.fillRect(c * 16, 47 + r * 16, 16, 16);
+      }
+    }
+
+    // 창문 & 무지개 네온 간판
+    [26, 118, 258].forEach(wx => {
+      ctx.fillStyle = "#a2d2ff";
+      ctx.fillRect(wx, 10, 26, 24);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(wx, 10, 26, 24);
+    });
+    if (intLv >= 3) {
+      ctx.fillStyle = "#ff7eb6"; ctx.fillRect(164, 12, 68, 12);
+      ctx.fillStyle = "#ffd166"; ctx.fillRect(168, 15, 60, 6);
+    }
+
+    // 계산대 카운터
+    ctx.fillStyle = "#5ce1e6";
+    ctx.fillRect(14, 48, 54, 24);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(14, 45, 54, 4);
+    // 금전등록기
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(26, 36, 16, 10);
+
+    // 문방구 진열 선반 2개 (출시된 학용품 전시)
+    const doneItems = getCompletedItems();
+    [88, 162].forEach((sx, sIdx) => {
+      ctx.fillStyle = "#8d5524";
+      ctx.fillRect(sx, 36, 62, 34);
+      ctx.fillStyle = "#fff0f5";
+      ctx.fillRect(sx + 3, 39, 56, 12);
+      ctx.fillRect(sx + 3, 54, 56, 12);
+
+      for (let k = 0; k < 4; k++) {
+        const it = doneItems[sIdx * 4 + k];
+        if (it) {
+          const ix = sx + 5 + (k % 2) * 26;
+          const iy = k < 2 ? 39 : 54;
+          drawPixelItem(ctx, it.pxType, ix, iy, 1.1, false);
+        }
+      }
+    });
+
+    // 문방구 앞 캡슐 뽑기 & 인형뽑기 기계 (입구 우측 하단)
+    if (gachaLv >= 2) {
+      const machines = Math.min(gachaLv - 1, 4);
+      for (let m = 0; m < machines; m++) {
+        const gx = 16 + m * 24;
+        const gy = 114;
+        ctx.fillStyle = m % 2 === 0 ? "#ff4d6d" : "#ffd166";
+        ctx.fillRect(gx, gy + 16, 20, 22);
+        ctx.fillStyle = "#caf0f8";
+        ctx.fillRect(gx + 2, gy + 2, 16, 14);
+        // 알록달록 캡슐 구슬
+        ctx.fillStyle = "#ff7eb6"; ctx.fillRect(gx + 4, gy + 8, 4, 4);
+        ctx.fillStyle = "#5ce1a6"; ctx.fillRect(gx + 10, gy + 9, 4, 4);
+        ctx.fillStyle = "#ffd166"; ctx.fillRect(gx + 7, gy + 4, 4, 4);
+      }
+    }
+
+    // 초등학생 손님들 & 말풍선
+    students.forEach((st, idx) => {
+      drawPixelCharacter(ctx, st.x, st.y, 1.6, st.hair, st.outfit, true, 0);
+      if (Math.floor((hallTick + idx * 35) / 55) % 2 === 0) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(st.x + 3, st.y - 13, 14, 10);
+        ctx.fillStyle = idx % 2 === 0 ? "#ff4d6d" : "#5ce1e6";
+        ctx.fillRect(st.x + 7, st.y - 10, 6, 4);
+      }
+    });
+
+    // 사장님 & 요정 점원 이동 애니메이션
+    actors.forEach((ac, idx) => {
+      const dx = ac.tx - ac.x;
+      if (Math.abs(dx) < 1.5) {
+        const homeX = idx === 0 ? 38 : 78 + idx * 30;
+        const workX = idx === 0 ? 115 : 165 + idx * 24;
+        ac.tx = Math.abs(ac.x - homeX) < 10 ? workX : homeX;
+      } else {
+        ac.x += Math.sign(dx) * ac.speed;
+      }
+      drawPixelCharacter(ctx, ac.x, ac.y, 1.7, ac.hair, ac.outfit, false, Math.floor(hallTick / 14));
+    });
+
+    ctx.fillStyle = "rgba(20, 23, 46, 0.8)";
+    ctx.fillRect(6, 4, 160, 16);
+    ctx.fillStyle = "#5ce1e6";
+    ctx.font = "bold 9.5px Malgun Gothic, sans-serif";
+    ctx.fillText(`출시 학용품 ${doneCnt}/20 · 점원 ${1 + state.hiredStaff.length}명`, 12, 15);
+
+    hallAnimId = requestAnimationFrame(renderFrame);
+  }
+  renderFrame();
+}
+
+// 2) 진열대 쇼케이스 (20종 학용품)
+function renderShowcaseCanvas() {
+  stopHallAnim();
+  const canvas = document.getElementById("pxShowcaseCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.fillStyle = "#181c36";
+  ctx.fillRect(0, 0, 340, 165);
+
+  for (let row = 0; row < 4; row++) {
+    const sy = 12 + row * 38;
+    ctx.fillStyle = "#272d52";
+    ctx.fillRect(10, sy, 320, 30);
+    ctx.fillStyle = "#5ce1e6";
+    ctx.fillRect(10, sy + 28, 320, 3);
+
+    for (let col = 0; col < 5; col++) {
+      const idx = row * 5 + col;
+      const it = ITEMS[idx];
+      const unlocked = (state.itemProgress[it.id] || 0) >= 3;
+      const mx = 22 + col * 62;
+      drawPixelItem(ctx, it.pxType, mx + 8, sy + 3, 2.2, !unlocked);
+      if (unlocked) {
+        ctx.fillStyle = "#ffd166";
+        ctx.fillRect(mx + 34, sy + 4, 5, 5);
+      }
+    }
+  }
+}
+
+// 3) 학교 앞 지점 지도
+function renderBranchMapCanvas() {
+  stopHallAnim();
+  const canvas = document.getElementById("pxBranchCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.fillStyle = "#263266";
+  ctx.fillRect(0, 0, 340, 42);
+  ctx.fillStyle = "#386641";
+  ctx.fillRect(0, 42, 340, 123);
+
+  // 학교 건물 (좌상단)
+  ctx.fillStyle = "#f4a261";
+  ctx.fillRect(18, 18, 52, 26);
+  ctx.fillStyle = "#e76f51";
+  ctx.fillRect(14, 14, 60, 5);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 8.5px Malgun Gothic, sans-serif";
+  ctx.fillText("🏫 초등학교", 20, 34);
+
+  // 통학로 도로
+  ctx.fillStyle = "#e9d8a6";
+  ctx.fillRect(42, 44, 8, 86);
+  ctx.fillRect(42, 78, 250, 8);
+  ctx.fillRect(204, 78, 8, 52);
+
+  const spots = [
+    { b: BRANCHES[0], x: 64,  y: 52, roof: "#5ce1e6" },
+    { b: BRANCHES[1], x: 138, y: 52, roof: "#ff7eb6" },
+    { b: BRANCHES[2], x: 222, y: 52, roof: "#ffd166" },
+    { b: BRANCHES[3], x: 222, y: 112,roof: "#c77dff" }
+  ];
+
+  spots.forEach((sp, i) => {
+    const opened = state.unlockedBranches.includes(sp.b.id);
+    ctx.fillStyle = opened ? "#ffffff" : "#3a426b";
+    ctx.fillRect(sp.x, sp.y + 10, 36, 22);
+    ctx.fillStyle = opened ? sp.roof : "#555f94";
+    ctx.fillRect(sp.x - 3, sp.y + 4, 42, 7);
+    ctx.fillRect(sp.x + 3, sp.y, 30, 4);
+    ctx.fillStyle = opened ? "#ff4d6d" : "#1e2240";
+    ctx.fillRect(sp.x + 14, sp.y + 20, 8, 12);
+
+    ctx.fillStyle = opened ? "#ffffff" : "#b0b7d9";
+    ctx.font = "bold 9px Malgun Gothic, sans-serif";
+    ctx.fillText(`${i + 1}호점${opened ? '' : '🔒'}`, sp.x + 2, sp.y + 42);
+  });
+}
+
+function renderMain() {
+  renderHeader();
+  const box = document.getElementById("mainView");
+  if (currentTab === "shop") renderShopTab(box);
+  else if (currentTab === "staff") renderStaffTab(box);
+  else if (currentTab === "upgrade") renderUpgradeTab(box);
+  else renderDictTab(box);
+}
+
+// ================= 탭 1: 문방구 경영 & 학용품 출시 =================
+function useChanceTicket() {
+  if (state.chanceTickets <= 0 || !state.activeEvent) return;
+  state.chanceTickets--;
+  state.activeEvent = null;
+  playTone("ok");
+  saveState();
+  renderMain();
+}
+
+function tryOpenNextBranch() {
+  const nextIdx = state.unlockedBranches.length;
+  if (nextIdx >= BRANCHES.length) return;
+  const nb = BRANCHES[nextIdx];
+  if (state.money < nb.reqCost || state.masteredHanja.length < nb.reqHanja) {
+    showModal(`
+      <h2>🔒 ${nb.name} 오픈 조건</h2>
+      <div class="modal-sub">
+        ${nb.desc}<br><br>
+        필요 자금: <strong style="color:var(--gold);">$${nb.reqCost.toLocaleString()}</strong> (현재 $${state.money.toLocaleString()})<br>
+        습득 한자: <strong style="color:var(--mint);">${nb.reqHanja}자 이상</strong> (현재 ${state.masteredHanja.length}자)
+      </div>
+      <button class="modal-btn" onclick="closeModal()">학용품 더 만들기 ✏️</button>
+    `);
+    return;
+  }
+  const prevMult = getBranchMult();
+  state.money -= nb.reqCost;
+  state.unlockedBranches.push(nb.id);
+  state.selectedBranch = nb.id;
+  saveState();
+  renderMain();
+  showCompareModal(
+    "신규 지점 오픈",
+    { ico: "🏪", name: `${nextIdx}개 지점 운영`, note: `지점 매출 x${prevMult}` },
+    { ico: "👑", name: nb.name, note: `지점 매출 x${nb.mult}` },
+    `${nb.name}이 새로 문을 열었습니다! 새로운 학용품 상품이 해금되었습니다.`
+  );
+}
+
+function renderShopTab(box) {
+  const completedItems = getCompletedItems();
+  const nextBranch = BRANCHES[state.unlockedBranches.length];
+  const canOpenBranch = nextBranch && state.money >= nextBranch.reqCost && state.masteredHanja.length >= nextBranch.reqHanja;
+
+  let canvasHtml = "";
+  if (visualTab === "hall") canvasHtml = `<canvas id="pxShopCanvas" class="px-canvas ph-canvas" width="340" height="165"></canvas>`;
+  else if (visualTab === "showcase") canvasHtml = `<canvas id="pxShowcaseCanvas" class="px-canvas ph-canvas" width="340" height="165"></canvas>`;
+  else canvasHtml = `<canvas id="pxBranchCanvas" class="px-canvas ph-canvas" width="340" height="165"></canvas>`;
+
+  let eventHtml = "";
+  if (state.activeEvent === "bulk_order") {
+    eventHtml = `
+      <div class="event-banner">
+        <div>
+          <div class="ev-title">🎁 신학기 준비물 대량 주문!</div>
+          <div class="ev-desc">방치하면 주문 취소 위약금 -$85 & 매출 -50%!<br>이전에 배운 한자 <strong>백지 기억 쓰기 3개</strong>로 납품하세요.</div>
+        </div>
+        <div class="ev-actions">
+          <button class="ev-btn" onclick="startCrisisMission('bulk_order')">납품 쓰기</button>
+          ${state.chanceTickets > 0 ? `<button class="ev-sub-btn" onclick="useChanceTicket()">찬스권 (${state.chanceTickets})</button>` : ""}
+        </div>
+      </div>
+    `;
+  } else if (state.activeEvent === "gacha_empty") {
+    eventHtml = `
+      <div class="event-banner gacha">
+        <div>
+          <div class="ev-title">🎲 뽑기 기계 캡슐 매진!</div>
+          <div class="ev-desc">방치하고 일반 영업을 하면 뽑기 수익 중단 & -$95!<br><strong>일상 한자 어휘 4문제</strong>를 풀어 캡슐을 채우세요.</div>
+        </div>
+        <div class="ev-actions">
+          <button class="ev-btn" onclick="startCrisisMission('gacha_empty')">캡슐 보충</button>
+          ${state.chanceTickets > 0 ? `<button class="ev-sub-btn" onclick="useChanceTicket()">찬스권 (${state.chanceTickets})</button>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  const branchItems = ITEMS.filter(it => it.branch === state.selectedBranch);
+  const stepNames = ["1.상품디자인", "2.진열대입고", "3.계산대출시"];
+  const actionLabels = [
+    "✍️ 1단계: 상품 디자인 & 터치 획순 쓰기 (0%→33%)",
+    "📦 2단계: 진열대 입고 & 훈·음 매칭 (33%→66%)",
+    "🎉 3단계: 계산대 출시 & 어휘·백지 심사 (66%→100%)"
+  ];
+
+  let html = `
+    <div class="pixel-hub">
+      <div class="ph-tabs">
+        <button class="ph-tab ${visualTab==='hall'?'active':''}" onclick="visualTab='hall';renderMain()">🏪 문방구 홀</button>
+        <button class="ph-tab ${visualTab==='showcase'?'active':''}" onclick="visualTab='showcase';renderMain()">✏️ 진열대</button>
+        <button class="ph-tab ${visualTab==='map'?'active':''}" onclick="visualTab='map';renderMain()">🏫 지점지도</button>
+      </div>
+      <div class="ph-stage">${canvasHtml}</div>
+      <div class="ph-footer">
+        <span>습득 한자: <strong style="color:var(--gold);">${state.masteredHanja.length}/80자</strong> · 상품 <strong style="color:var(--mint);">${completedItems.length}/20</strong></span>
+        ${nextBranch
+          ? `<button class="branch-btn ${canOpenBranch ? '' : 'locked'}" onclick="tryOpenNextBranch()">${canOpenBranch ? `🎉 ${nextBranch.short} 오픈!` : `🔒 ${nextBranch.short} 조건`}</button>`
+          : `<span style="color:var(--gold); font-weight:900;">👑 전 지점 오픈</span>`
+        }
+      </div>
+    </div>
+
+    ${eventHtml}
+
+    <div class="section-title">
+      <span>✏️ 지점별 학용품 출시 (3단계 공정)</span>
+    </div>
+    <div class="branch-tabs">
+      ${BRANCHES.map(b => {
+        const opened = state.unlockedBranches.includes(b.id);
+        const doneCnt = ITEMS.filter(it => it.branch === b.id && (state.itemProgress[it.id] || 0) >= 3).length;
+        return `
+          <div class="b-tab ${state.selectedBranch === b.id ? 'active' : ''}" onclick="state.selectedBranch='${b.id}';renderMain()">
+            <strong>${b.short} ${opened ? '' : '🔒'}</strong>
+            <span>${opened ? `${doneCnt}/5 출시` : '미오픈'}</span>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  branchItems.forEach(it => {
+    const unlocked = isItemUnlocked(it);
+    const prog = state.itemProgress[it.id] || 0;
+    const isDone = prog >= 3;
+    const hanjas = getItemHanja(it.id);
+
+    html += `
+      <div class="item-card ${isDone ? 'done' : unlocked ? '' : 'locked'}">
+        <div class="item-top">
+          <div class="item-title-wrap">
+            <div class="item-px-box"><canvas id="miniPx_${it.id}" class="px-canvas" width="24" height="24"></canvas></div>
+            <div>
+              <div class="item-name">${it.name}</div>
+              <div style="font-size:11px; color:var(--muted);">${it.grade} 한자 4자 · 판매가 $${it.price}</div>
+            </div>
+          </div>
+          <span class="item-status">${isDone ? '✅ 진열 판매 중' : unlocked ? `완성도 ${Math.round(prog * 33.3)}%` : '🔒 잠김'}</span>
+        </div>
+        <div class="hanja-row">
+          ${hanjas.map(h => `<span class="hz-pill"><b>${h.c}</b>${h.he}</span>`).join("")}
+        </div>
+        <div class="craft-steps">
+          ${stepNames.map((st, i) => {
+            const cls = prog > i ? "done" : (unlocked && prog === i) ? "curr" : "";
+            return `<div class="c-step ${cls}">${prog > i ? '✓ ' : ''}${st}</div>`;
+          }).join("")}
+        </div>
+        <button class="craft-btn" ${unlocked ? `onclick="startItemMission('${it.id}')"` : "disabled"}>
+          ${!unlocked ? '🔒 이전 상품 출시 또는 지점 오픈 필요' : isDone ? `🏪 정기 손님 맞이 & 복습 판매 ($${it.price})` : actionLabels[prog]}
+        </button>
+      </div>
+    `;
+  });
+
+  box.innerHTML = html;
+
+  branchItems.forEach(it => {
+    const mc = document.getElementById(`miniPx_${it.id}`);
+    if (mc) {
+      const mctx = mc.getContext("2d");
+      mctx.imageSmoothingEnabled = false;
+      drawPixelItem(mctx, it.pxType, 2, 2, 2, false);
+    }
+  });
+
+  if (visualTab === "hall") startPixelShopCanvas();
+  else if (visualTab === "showcase") renderShowcaseCanvas();
+  else renderBranchMapCanvas();
+}
+
+// ================= 탭 2: 요정 점원 채용 =================
+function renderStaffTab(box) {
+  stopHallAnim();
+  let html = `
+    <div class="section-title">
+      <span>🧚 요정 점원 채용</span>
+      <span>채용 ${state.hiredStaff.length} / ${STAFF_LIST.length}명</span>
+    </div>
+  `;
+  STAFF_LIST.forEach(st => {
+    const hired = state.hiredStaff.includes(st.id);
+    const canHire = !hired && state.money >= st.cost;
+    html += `
+      <div class="shop-item ${hired ? 'hired' : ''}">
+        <div class="shop-left">
+          <div class="shop-icon"><canvas id="staffPx_${st.id}" class="px-canvas" width="32" height="36"></canvas></div>
+          <div>
+            <div class="shop-title">${st.name}</div>
+            <div class="shop-desc">${st.role} · <strong style="color:var(--gold);">${st.desc}</strong></div>
+          </div>
+        </div>
+        ${hired
+          ? `<button class="btn btn-hired">근무 중</button>`
+          : `<button class="btn ${canHire ? 'btn-buy' : 'btn-disabled'}" onclick="hireStaff('${st.id}')">💰 ${st.cost.toLocaleString()}</button>`
+        }
+      </div>
+    `;
+  });
+  box.innerHTML = html;
+
+  STAFF_LIST.forEach(st => {
+    const sc = document.getElementById(`staffPx_${st.id}`);
+    if (sc) {
+      const sctx = sc.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      drawPixelCharacter(sctx, 4, 4, 2, st.hair, st.dress, false, 0);
+    }
+  });
+}
+
+function hireStaff(id) {
+  const st = STAFF_LIST.find(x => x.id === id);
+  if (!st || state.hiredStaff.includes(id) || state.money < st.cost) return;
+  state.money -= st.cost;
+  state.hiredStaff.push(id);
+  saveState();
+  renderMain();
+  showCompareModal(
+    "요정 점원 채용",
+    { ico: "👧", name: `점원 ${state.hiredStaff.length}명`, note: "기존 매장 인력" },
+    { ico: "🧚", name: st.name, note: st.desc },
+    `${st.name}님이 문방구 홀에 출근했습니다! 문방구 홀에서 일하는 모습을 확인해 보세요.`
+  );
+}
+
+// ================= 탭 3: 매장 꾸미기 & 뽑기 기계 =================
+function renderUpgradeTab(box) {
+  stopHallAnim();
+  let html = `<div class="section-title">🎰 인테리어 · 뽑기 기계 · 포장 기술 업그레이드</div>`;
+  SHOP_UPGRADES.forEach(u => {
+    const lv = state.upgrades[u.key] || 1;
+    const cur = u.items[lv - 1];
+    const isMax = lv >= u.items.length;
+    const next = isMax ? null : u.items[lv];
+    const canBuy = !isMax && state.money >= next.cost;
+    html += `
+      <div class="shop-item">
+        <div class="shop-left">
+          <div class="shop-icon">${cur.ico}</div>
+          <div>
+            <div class="shop-title">${u.name} <span style="color:var(--sky); font-size:11px;">Lv.${lv}/${u.items.length}</span></div>
+            <div class="shop-desc">
+              현재: <strong style="color:#fff">${cur.name}</strong> (${cur.note})<br>
+              ${!isMax ? `<span style="color:var(--mint)">다음: ${next.ico} ${next.name} (${next.note})</span>` : `<span style="color:var(--gold)">★ 최고 등급 달성!</span>`}
+            </div>
+          </div>
+        </div>
+        ${isMax ? `<button class="btn btn-hired">MAX</button>` : `<button class="btn ${canBuy ? 'btn-buy' : 'btn-disabled'}" onclick="buyShopUpgrade('${u.key}')">💰 ${next.cost.toLocaleString()}</button>`}
+      </div>
+    `;
+  });
+  box.innerHTML = html;
+}
+
+function buyShopUpgrade(key) {
+  const u = SHOP_UPGRADES.find(x => x.key === key);
+  const lv = state.upgrades[key] || 1;
+  if (lv >= u.items.length) return;
+  const cur = u.items[lv - 1];
+  const next = u.items[lv];
+  if (state.money < next.cost) return;
+  state.money -= next.cost;
+  state.upgrades[key] = lv + 1;
+  saveState();
+  renderMain();
+  showCompareModal(
+    u.name,
+    { ico: cur.ico, name: cur.name, note: cur.note },
+    { ico: next.ico, name: next.name, note: next.note },
+    "문방구 인기와 매출이 한 단계 올라갔습니다! 문방구 홀에서 바뀐 모습을 확인해 보세요."
+  );
+}
+
+// ================= 탭 4: 한자 수첩 (80자) =================
+function renderDictTab(box) {
+  stopHallAnim();
+  const filters = [
+    { id: "all", label: "전체 (80)" },
+    { id: "mastered", label: `습득 완료 (${state.masteredHanja.length})` },
+    { id: "b1", label: "1호점 (8급기초)" },
+    { id: "b2", label: "2호점 (8급기초)" },
+    { id: "b3", label: "3호점 (8급·7급)" },
+    { id: "b4", label: "4호점 (7급기초)" }
+  ];
+  const list = HANJA_BANK.filter(h => {
+    if (dictFilter === "mastered") return state.masteredHanja.includes(h.c);
+    if (dictFilter === "all") return true;
+    const it = ITEMS.find(x => x.id === h.item);
+    return it && it.branch === dictFilter;
+  });
+
+  let html = `
+    <div class="filter-bar">
+      ${filters.map(f => `<button class="f-pill ${dictFilter === f.id ? 'active' : ''}" onclick="dictFilter='${f.id}';renderMain()">${f.label}</button>`).join("")}
+    </div>
+    <div class="card" style="padding:4px 12px;">
+  `;
+  if (list.length === 0) {
+    html += `<div style="padding:24px; text-align:center; color:var(--muted); font-size:13px;">해당 조건의 한자가 없습니다.</div>`;
+  } else {
+    list.forEach(h => {
+      const it = ITEMS.find(x => x.id === h.item);
+      const done = state.masteredHanja.includes(h.c);
+      html += `
+        <div class="hz-row">
+          <div class="hz-big-char" onclick="showStrokeHintModal('${h.c}')">${h.c}</div>
+          <div style="flex:1;">
+            <div style="font-size:15px; font-weight:800; color:#fff;">
+              ${h.he} <span style="font-size:11px; color:var(--muted);">(${h.p.length}획)</span>
+              ${done ? `<span style="font-size:10px; background:rgba(92,225,166,0.2); color:var(--mint); padding:2px 6px; border-radius:5px; margin-left:4px;">습득완료</span>` : ""}
+            </div>
+            <div style="font-size:12px; color:var(--sky); margin-top:2px;">활용: ${h.ex}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:1px;">${it.name} (${it.grade})</div>
+          </div>
+          <button class="spk-mini" title="획순 보기" onclick="showStrokeHintModal('${h.c}')">🎬</button>
+          <button class="spk-mini" title="발음 듣기" onclick="speakKo('${h.he}. ${h.ex}')">🔊</button>
+        </div>
+      `;
+    });
+  }
+  html += `</div>`;
+  box.innerHTML = html;
+}
+
+// ================= 🎬 획순 애니메이션 힌트 팝업 =================
+function showStrokeHintModal(charStr) {
+  const h = HANJA_BANK.find(x => x.c === charStr);
+  if (!h) return;
+  const strokesSvg = h.p.map((d, idx) => {
+    const startPt = parseStrokePts(d, 1)[0];
+    const delay = (idx * 0.55).toFixed(2);
+    return `
+      <path d="${d}" fill="none" stroke="#363e6e" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="#ffd166" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"
+            class="anim-stroke" style="animation-delay:${delay}s;"/>
+      <circle cx="${startPt.x}" cy="${startPt.y}" r="6.5" fill="#ff4d6d" stroke="#fff" stroke-width="1.2"/>
+      <text x="${startPt.x}" y="${startPt.y + 2.8}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${idx + 1}</text>
+    `;
+  }).join("");
+
+  showModal(`
+    <h2>🎬 ${h.c} (${h.he}) 획순 힌트</h2>
+    <div class="modal-sub">빨간 숫자 <strong>1 → 2 → 3</strong> 순서대로 형광펜 선을 그어보세요!</div>
+    <div class="hint-svg-box">
+      <svg viewBox="0 0 100 100" width="190" height="190">
+        <line x1="50" y1="0" x2="50" y2="100" stroke="#2c335c" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="0" y1="50" x2="100" y2="50" stroke="#2c335c" stroke-width="1" stroke-dasharray="3 3"/>
+        ${strokesSvg}
+      </svg>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="modal-btn" style="background:#363e6e;color:#fff;" onclick="showStrokeHintModal('${h.c}')">🔄 다시 재생</button>
+      <button class="modal-btn" onclick="closeModal()">닫고 쓰기 ✏️</button>
+    </div>
+  `);
+}
+
+// ================= 3단계 학용품 출시 & 터치 쓰기 엔진 =================
+let mission = null;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startItemMission(itemId) {
+  stopHallAnim();
+  const itemObj = ITEMS.find(it => it.id === itemId);
+  const prog = state.itemProgress[itemId] || 0;
+  const allH = getItemHanja(itemId);
+  const activeH = allH.filter(h => !state.excludedHanja.includes(h.c));
+  const pool = activeH.length > 0 ? activeH : allH;
+
+  if (prog === 0) {
+    // 1단계: 상품 디자인 (4자 × 3회차 터치 획순 쓰기)
+    const writeQueue = [];
+    pool.forEach(h => {
+      writeQueue.push({ h, tier: 1 });
+      writeQueue.push({ h, tier: 2 });
+      writeQueue.push({ h, tier: 3 });
+    });
+    mission = {
+      mode: "write",
+      itemObj,
+      queue: writeQueue,
+      idx: 0,
+      completedStrokes: new Set(),
+      userPaths: [],
+      peekTimer: null,
+      peekActive: false
+    };
+  } else if (prog === 1) {
+    // 2단계: 진열대 입고 (훈·음 양방향 매칭 8문제)
+    const qs = [];
+    for (let i = 0; i < 8; i++) qs.push({ item: pool[i % pool.length], dir: i % 2 === 0 ? "cToHe" : "heToC" });
+    mission = {
+      mode: "quiz",
+      title: `📦 2단계 진열대 입고 (${itemObj.name})`,
+      itemObj,
+      questions: shuffle(qs),
+      idx: 0,
+      correct: 0,
+      shield: getStaffStats().shield,
+      locked: false
+    };
+  } else if (prog === 2) {
+    // 3단계: 손님 계산대 출시 (일상 어휘 빈칸 8문제 + 백지 기억 쓰기 2자)
+    const qs = [];
+    for (let i = 0; i < 8; i++) qs.push({ item: pool[i % pool.length], dir: i % 3 === 0 ? "cToHe" : "cloze" });
+    const finalWrite = shuffle(pool).slice(0, 2).map(h => ({ h, tier: 3 }));
+    mission = {
+      mode: "examRun",
+      subPhase: "quiz",
+      title: `🎉 3단계 계산대 출시 (${itemObj.name})`,
+      itemObj,
+      questions: shuffle(qs),
+      writeQueue: finalWrite,
+      idx: 0,
+      correct: 0,
+      shield: getStaffStats().shield,
+      locked: false,
+      completedStrokes: new Set(),
+      userPaths: [],
+      peekActive: false
+    };
+  } else {
+    // 판매 중: 정기 손님 맞이 (6문제)
+    const qs = [];
+    for (let i = 0; i < 6; i++) qs.push({ item: pool[i % pool.length], dir: i % 2 === 0 ? "cloze" : "cToHe" });
+    mission = {
+      mode: "quiz",
+      title: `🏪 정기 손님 맞이 (${itemObj.name})`,
+      itemObj,
+      questions: shuffle(qs),
+      idx: 0,
+      correct: 0,
+      shield: getStaffStats().shield,
+      locked: false
+    };
+  }
+
+  document.getElementById("missionOverlay").classList.add("show");
+  renderMission();
+}
+
+function startCrisisMission(type) {
+  stopHallAnim();
+  const learned = HANJA_BANK.filter(h => state.masteredHanja.includes(h.c));
+  const pool = learned.length >= 3 ? learned : HANJA_BANK.slice(0, 4);
+  if (type === "bulk_order") {
+    mission = {
+      mode: "crisisWrite",
+      queue: shuffle(pool).slice(0, 3).map(h => ({ h, tier: 3 })),
+      idx: 0,
+      completedStrokes: new Set(),
+      userPaths: [],
+      peekActive: false
+    };
+  } else {
+    mission = {
+      mode: "crisisQuiz",
+      title: "🎲 뽑기 캡슐 보충 퀴즈",
+      questions: shuffle(pool).slice(0, 4).map(item => ({ item, dir: "cloze" })),
+      idx: 0,
+      correct: 0,
+      shield: getStaffStats().shield,
+      locked: false
+    };
+  }
+  document.getElementById("missionOverlay").classList.add("show");
+  renderMission();
+}
+
+function closeMission() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById("missionOverlay").classList.remove("show");
+  mission = null;
+  renderMain();
+}
+
+function renderMission() {
+  const wrap = document.getElementById("missionWrap");
+  if (mission.mode === "write" || mission.mode === "crisisWrite" || (mission.mode === "examRun" && mission.subPhase === "write")) {
+    renderTouchWriteView(wrap);
+  } else {
+    renderQuizView(wrap);
+  }
+}
+
+// ================= 획순 기반 터치 형광펜 쓰기 엔진 =================
+function parseStrokePts(d, scale = 2.6) {
+  return d.trim().split(/\s+/).map(t => {
+    const parts = t.replace(/^[ML]/, "").split(",");
+    return parts.length === 2 ? { x: parseFloat(parts[0]) * scale, y: parseFloat(parts[1]) * scale } : null;
+  }).filter(Boolean);
+}
+
+function samplePolyline(pts, step = 6) {
+  const out = [];
+  for (let i = 1; i < pts.length; i++) {
+    const x1 = pts[i - 1].x, y1 = pts[i - 1].y;
+    const x2 = pts[i].x, y2 = pts[i].y;
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const n = Math.max(1, Math.ceil(dist / step));
+    for (let k = 0; k <= n; k++) {
+      const r = k / n;
+      out.push({ x: x1 + (x2 - x1) * r, y: y1 + (y2 - y1) * r });
+    }
+  }
+  return out;
+}
+
+function matchUserStrokeToHanja(userPts, hanjaObj, completedSet) {
+  const tol = 26;
+  let bestIdx = -1, bestScore = 0;
+  hanjaObj.p.forEach((d, idx) => {
+    if (completedSet.has(idx)) return;
+    const targetPts = samplePolyline(parseStrokePts(d, 2.6), 6);
+    if (targetPts.length === 0) return;
+    let userOnTarget = 0;
+    for (const up of userPts) {
+      for (const tp of targetPts) {
+        if (Math.hypot(up.x - tp.x, up.y - tp.y) <= tol) { userOnTarget++; break; }
+      }
+    }
+    let targetCovered = 0;
+    for (const tp of targetPts) {
+      for (const up of userPts) {
+        if (Math.hypot(up.x - tp.x, up.y - tp.y) <= tol) { targetCovered++; break; }
+      }
+    }
+    const prec = userOnTarget / userPts.length;
+    const cov = targetCovered / targetPts.length;
+    if (prec >= 0.45 && cov >= 0.45) {
+      const score = prec * 0.4 + cov * 0.6;
+      if (score > bestScore) { bestScore = score; bestIdx = idx; }
+    }
+  });
+  return bestIdx;
+}
+
+function drawFancyStroke(ctx, pts, isGoldOrder) {
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = isGoldOrder ? "#5ce1e6" : "#ff7eb6";
+  ctx.lineWidth = 9;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function getExpectedNextStrokeIdx(total, completedSet) {
+  for (let i = 0; i < total; i++) if (!completedSet.has(i)) return i;
+  return -1;
+}
+
+function redrawWriteCanvas(currentStroke = null) {
+  const canvas = document.getElementById("hanjaCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const size = 260;
+  const entry = mission.writeQueue ? mission.writeQueue[mission.idx] : mission.queue[mission.idx];
+  const h = entry.h;
+  const tier = entry.tier;
+
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.strokeStyle = "#2b325c";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size);
+  ctx.moveTo(0, size / 2); ctx.lineTo(size, size / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  let guideAlpha = 0;
+  if (tier === 1) guideAlpha = 0.45;
+  else if (tier === 2) guideAlpha = 0.18;
+  else if (tier === 3 && mission.peekActive) guideAlpha = 0.42;
+
+  const nextIdx = getExpectedNextStrokeIdx(h.p.length, mission.completedStrokes);
+
+  if (guideAlpha > 0) {
+    h.p.forEach((d, idx) => {
+      const pts = parseStrokePts(d, 2.6);
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = (idx === nextIdx && tier === 1)
+        ? "rgba(255, 209, 102, 0.78)"
+        : `rgba(92, 225, 230, ${guideAlpha})`;
+      ctx.lineWidth = 12;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    if (tier === 1 || mission.peekActive) {
+      h.p.forEach((d, idx) => {
+        if (mission.completedStrokes.has(idx)) return;
+        const start = parseStrokePts(d, 2.6)[0];
+        const isNext = idx === nextIdx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(start.x, start.y, isNext ? 10 : 8, 0, Math.PI * 2);
+        ctx.fillStyle = isNext ? "#ff4d6d" : "#48518a";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 10px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(idx + 1), start.x, start.y + 0.5);
+        ctx.restore();
+      });
+    }
+  }
+
+  mission.userPaths.forEach(item => drawFancyStroke(ctx, item.pts, item.isGold));
+
+  if (currentStroke && currentStroke.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(currentStroke[0].x, currentStroke[0].y);
+    for (let i = 1; i < currentStroke.length; i++) ctx.lineTo(currentStroke[i].x, currentStroke[i].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function renderTouchWriteView(wrap) {
+  const qList = mission.writeQueue || mission.queue;
+  const entry = qList[mission.idx];
+  const h = entry.h;
+  const tier = entry.tier;
+
+  const tierLabels = {
+    1: "1/3회차 · 번호(①→②) 순서대로 디자인하기!",
+    2: "2/3회차 · 흐린 가이드 보고 쓰기",
+    3: "3/3회차 · 백지 기억 암기 쓰기!"
+  };
+
+  wrap.innerHTML = `
+    <div class="m-top">
+      <button class="abort-btn" onclick="if(confirm('작업을 중단할까요?'))closeMission()">← 중단</button>
+      <div class="hud-tag">진행 ${mission.idx + 1} / ${qList.length}</div>
+    </div>
+
+    <div class="write-card">
+      <div class="tier-badge ${tier === 3 ? 't3' : ''}">${tierLabels[tier]}</div>
+      <div class="write-info">
+        <span class="write-hun">${h.he}</span>
+        <span style="font-size:13px; color:var(--sky); font-weight:800;">${mission.completedStrokes.size} / ${h.p.length}획</span>
+      </div>
+      <div class="write-ex">활용 단어: <strong>${h.ex}</strong></div>
+
+      <div class="canvas-box">
+        <canvas id="hanjaCanvas" width="260" height="260"></canvas>
+      </div>
+
+      <div class="write-controls">
+        <button class="ctrl-btn hint-btn" onclick="showStrokeHintModal('${h.c}')">🎬 획순 힌트</button>
+        <button class="ctrl-btn" onclick="speakKo('${h.he}. ${h.ex}')">🔊 소리</button>
+        <button class="ctrl-btn" onclick="clearCurrentCanvas()">↺ 지우기</button>
+        ${tier === 3 ? `<button class="ctrl-btn" onclick="peekBlueprint()">👁️ 도안 1.5초</button>` : ""}
+      </div>
+    </div>
+    <div class="fb-bar" id="writeFb" style="color:var(--sky);">빨간 숫자 1번 획부터 순서대로 그어보세요!</div>
+  `;
+
+  if (mission.completedStrokes.size === 0) speakKo(h.he);
+  redrawWriteCanvas();
+  bindCanvasEvents();
+}
+
+function clearCurrentCanvas() {
+  mission.completedStrokes = new Set();
+  mission.userPaths = [];
+  redrawWriteCanvas();
+}
+
+function peekBlueprint() {
+  mission.peekActive = true;
+  redrawWriteCanvas();
+  clearTimeout(mission.peekTimer);
+  mission.peekTimer = setTimeout(() => {
+    mission.peekActive = false;
+    redrawWriteCanvas();
+  }, 1500);
+}
+
+function bindCanvasEvents() {
+  const canvas = document.getElementById("hanjaCanvas");
+  if (!canvas) return;
+  let drawing = false, curPts = [];
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: ((cx - rect.left) / rect.width) * 260, y: ((cy - rect.top) / rect.height) * 260 };
+  }
+
+  function onStart(e) { e.preventDefault(); drawing = true; curPts = [getPos(e)]; }
+  function onMove(e) { if (!drawing) return; e.preventDefault(); curPts.push(getPos(e)); redrawWriteCanvas(curPts); }
+  function onEnd(e) {
+    if (!drawing) return;
+    drawing = false;
+    if (curPts.length < 2) { redrawWriteCanvas(); return; }
+    let len = 0;
+    for (let i = 1; i < curPts.length; i++) len += Math.hypot(curPts[i].x - curPts[i - 1].x, curPts[i].y - curPts[i - 1].y);
+    if (len < 14) { redrawWriteCanvas(); return; }
+
+    const qList = mission.writeQueue || mission.queue;
+    const targetH = qList[mission.idx].h;
+    const expectedIdx = getExpectedNextStrokeIdx(targetH.p.length, mission.completedStrokes);
+    const matchedIdx = matchUserStrokeToHanja(curPts, targetH, mission.completedStrokes);
+    const fb = document.getElementById("writeFb");
+
+    if (matchedIdx === -1) {
+      playTone("wrong");
+      if (fb) {
+        fb.style.color = "var(--red)";
+        fb.textContent = "⚠️ 선 위치를 벗어났어요! '🎬 획순 힌트'를 눌러 확인해 보세요.";
+      }
+      redrawWriteCanvas();
+      return;
+    }
+
+    const isExact = matchedIdx === expectedIdx;
+    playTone(isExact ? "goldStroke" : "stroke");
+    mission.completedStrokes.add(matchedIdx);
+    mission.userPaths.push({ pts: curPts, isGold: isExact });
+    redrawWriteCanvas();
+
+    const infoSpan = document.querySelector(".write-info span:last-child");
+    if (infoSpan) infoSpan.textContent = `${mission.completedStrokes.size} / ${targetH.p.length}획`;
+
+    if (mission.completedStrokes.size >= targetH.p.length) {
+      playTone("ok");
+      if (!state.masteredHanja.includes(targetH.c)) state.masteredHanja.push(targetH.c);
+      saveState();
+      if (fb) {
+        fb.style.color = "var(--mint)";
+        fb.textContent = `✅ "${targetH.c} (${targetH.he})" 도안 완성!`;
+      }
+      setTimeout(() => {
+        mission.idx++;
+        mission.completedStrokes = new Set();
+        mission.userPaths = [];
+        mission.peekActive = false;
+        if (mission.idx < qList.length) renderMission();
+        else completeMissionFlow(100);
+      }, 650);
+    } else {
+      const nextAfter = getExpectedNextStrokeIdx(targetH.p.length, mission.completedStrokes);
+      if (fb) {
+        if (isExact) {
+          fb.style.color = "var(--gold)";
+          fb.textContent = `🎯 정확한 순서! ${matchedIdx + 1}획 완료 (다음은 ${nextAfter + 1}획)`;
+        } else {
+          fb.style.color = "var(--sky)";
+          fb.textContent = `✏️ ${matchedIdx + 1}획 완료! (원래 다음 순서는 ${nextAfter + 1}획이에요)`;
+        }
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", onStart);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onEnd);
+  canvas.addEventListener("pointercancel", onEnd);
+}
+
+// ================= 퀴즈 (훈·음 매칭 & 일상 어휘 빈칸) =================
+function renderQuizView(wrap) {
+  const q = mission.questions[mission.idx];
+  const target = q.item;
+  const others = shuffle(HANJA_BANK.filter(x => x.c !== target.c)).slice(0, 3);
+  const choices = shuffle([target, ...others]);
+
+  let promptHtml = "";
+  let isHanjaChoice = false;
+  if (q.dir === "cToHe") {
+    promptHtml = `<div class="quiz-hanja">${target.c}</div><div style="font-size:13px;color:var(--muted);">이 한자의 훈(뜻)과 음(소리)은?</div>`;
+    isHanjaChoice = false;
+  } else if (q.dir === "heToC") {
+    promptHtml = `<div class="quiz-prompt" style="font-size:26px;color:var(--gold);">${target.he}</div><div style="font-size:13px;color:var(--muted);">알맞은 한자를 골라주세요</div>`;
+    isHanjaChoice = true;
+  } else {
+    const qStyled = target.q.replace("[ ? ]", `<span class="blank-slot">?</span>`);
+    promptHtml = `<div style="font-size:12px;color:var(--sky);font-weight:800;">일상 단어 속 한자 찾기</div><div class="quiz-prompt">${qStyled}</div>`;
+    isHanjaChoice = true;
+  }
+
+  wrap.innerHTML = `
+    <div class="m-top">
+      <button class="abort-btn" onclick="if(confirm('중단하고 돌아갈까요?'))closeMission()">← 중단</button>
+      <div class="hud-tag">${mission.title} (${mission.idx + 1}/${mission.questions.length}) · 🛡️${mission.shield || 0}</div>
+    </div>
+    <div class="quiz-card">${promptHtml}</div>
+    <div class="options" id="optBox"></div>
+    <div class="fb-bar" id="qFb"></div>
+  `;
+
+  const box = document.getElementById("optBox");
+  choices.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = `opt-btn ${isHanjaChoice ? 'hanja-opt' : ''}`;
+    btn.textContent = isHanjaChoice ? `${c.c} (${c.he.split(' ')[1]})` : c.he;
+    btn.onclick = () => {
+      if (mission.locked) return;
+      mission.locked = true;
+      const ok = c.c === target.c;
+      const fb = document.getElementById("qFb");
+      if (ok) {
+        btn.classList.add("correct");
+        playTone("ok");
+        mission.correct++;
+        if (!state.masteredHanja.includes(target.c)) state.masteredHanja.push(target.c);
+        fb.style.color = "var(--mint)";
+        fb.textContent = `✅ 정답! ${target.c} (${target.he}) · ${target.ex}`;
+      } else {
+        btn.classList.add("wrong");
+        playTone("wrong");
+        document.querySelectorAll(".opt-btn").forEach(b => {
+          if (b.textContent.startsWith(isHanjaChoice ? target.c : target.he)) b.classList.add("correct");
+        });
+        if ((mission.shield || 0) > 0) {
+          mission.shield--;
+          mission.correct++;
+          fb.style.color = "var(--sky)";
+          fb.textContent = `🧚 요정 점원 실드 발동! 정답: ${target.c} (${target.he})`;
+        } else {
+          fb.style.color = "var(--red)";
+          fb.textContent = `❌ 정답: ${target.c} (${target.he})`;
+        }
+      }
+      saveState();
+      setTimeout(() => {
+        mission.idx++;
+        mission.locked = false;
+        if (mission.idx < mission.questions.length) {
+          renderMission();
+        } else if (mission.mode === "examRun" && mission.subPhase === "quiz") {
+          mission.subPhase = "write";
+          mission.idx = 0;
+          mission.completedStrokes = new Set();
+          mission.userPaths = [];
+          renderMission();
+        } else {
+          const acc = Math.min(100, Math.round((mission.correct / mission.questions.length) * 100));
+          completeMissionFlow(acc);
+        }
+      }, ok ? 750 : 1350);
+    };
+    box.appendChild(btn);
+  });
+}
+
+// ================= 문방구 영업 정산 =================
+function completeMissionFlow(acc) {
+  const intMult = getUpgradeItem("interior").val;
+  const branchMult = getBranchMult();
+  const gachaInc = getUpgradeItem("gacha").val;
+  const craftBoost = 1 + getUpgradeItem("craft").val / 100;
+  const staffBonus = getStaffStats().bonus;
+
+  let stageResultMsg = "";
+  let baseReward = 170;
+  let eventBonus = 0;
+  let penalty = 0;
+
+  if (mission.mode === "crisisWrite" || mission.mode === "crisisQuiz") {
+    if (acc >= 60) {
+      state.activeEvent = null;
+      eventBonus = 230;
+      stageResultMsg = "🎉 문방구 긴급 미션 해결! 보너스 +$230";
+    } else {
+      stageResultMsg = "⚠️ 정확도 부족 (60% 이상 필요)";
+    }
+  } else {
+    const it = mission.itemObj;
+    const curStage = state.itemProgress[it.id] || 0;
+    baseReward = it.price;
+
+    if (curStage < 2) {
+      state.itemProgress[it.id] = curStage + 1;
+      stageResultMsg = `✏️ ${it.name} 제작 공정 ${Math.round((curStage + 1) * 33.3)}% 달성!`;
+    } else if (curStage === 2) {
+      if (acc >= 80) {
+        state.itemProgress[it.id] = 3;
+        eventBonus = 340;
+        stageResultMsg = `🎊 신상품 "${it.name}" 진열대 정식 출시! (+$340)`;
+      } else {
+        stageResultMsg = `⚠️ 출시 심사 정확도 ${acc}% (80% 이상 통과 시 출시!)`;
+      }
+    } else {
+      stageResultMsg = `🏪 "${it.name}" 손님 맞이 판매 완료!`;
+    }
+
+    if (state.activeEvent === "bulk_order") {
+      baseReward = Math.round(baseReward * 0.5);
+      penalty = 85;
+      stageResultMsg += " · ⚠️ 대량 주문 미납품 위약금 -$85";
+    } else if (state.activeEvent === "gacha_empty") {
+      penalty = 95;
+      stageResultMsg += " · ⚠️ 뽑기 캡슐 매진 손실 -$95";
+    }
+  }
+
+  const stockCost = 30 + getCompletedItems().length * 7;
+
+  let dailyBonus = 0;
+  let ticketNote = "";
+  const today = getTodayStr();
+  if (state.lastPlayDate !== today) {
+    if (state.lastPlayDate === getYesterdayStr()) state.streakDays++;
+    else state.streakDays = 1;
+    state.lastPlayDate = today;
+    dailyBonus = 200;
+    if (state.streakDays % 3 === 0) {
+      state.chanceTickets++;
+      ticketNote = ` · 🎫 ${state.streakDays}일 연속 출석: VIP 찬스권 +1`;
+    }
+  }
+
+  const activeGacha = state.activeEvent === "gacha_empty" ? 0 : gachaInc;
+  const gross = Math.round(baseReward * intMult * branchMult * craftBoost) + activeGacha + staffBonus;
+  const netProfit = gross + eventBonus + dailyBonus - stockCost - penalty;
+  state.money = Math.max(0, state.money + netProfit);
+
+  const gainedXp = Math.round(65 * (acc / 100)) + 25;
+  state.xp += gainedXp;
+  state.runsSinceEvent++;
+
+  if (!state.activeEvent && state.masteredHanja.length >= 4 && state.runsSinceEvent >= 3 && Math.random() < 0.7) {
+    state.activeEvent = Math.random() < 0.5 ? "bulk_order" : "gacha_empty";
+    state.runsSinceEvent = 0;
+  }
+
+  let leveledUp = false;
+  while (state.xp >= xpNeeded(state.level)) {
+    state.xp -= xpNeeded(state.level);
+    state.level++;
+    leveledUp = true;
+  }
+
+  saveState();
+  playTone("win");
+
+  showModal(`
+    <h2>${leveledUp ? `🎉 문방구 LV.${state.level} 레벨업!` : '🏪 문방구 영업 정산표'}</h2>
+    <div class="modal-sub">
+      <strong style="color:var(--gold);">${stageResultMsg}</strong><br>
+      정확도 ${acc}% · EXP +${gainedXp}
+      ${dailyBonus > 0 ? `<br><strong style="color:var(--mint);">📅 오늘의 오픈 출석 보상 +$${dailyBonus}${ticketNote}</strong>` : ""}
+    </div>
+    <div class="receipt">
+      <div class="receipt-row"><span>학용품 판매·뽑기·점원 수익</span><span>+$${gross.toLocaleString()}</span></div>
+      ${eventBonus > 0 ? `<div class="receipt-row"><span>신상품 출시·특별 보너스</span><span>+$${eventBonus.toLocaleString()}</span></div>` : ""}
+      ${dailyBonus > 0 ? `<div class="receipt-row"><span>일일 오픈 출석 지원금</span><span>+$${dailyBonus}</span></div>` : ""}
+      <div class="receipt-row neg"><span>학용품 도매 입고비</span><span>-$${stockCost}</span></div>
+      ${penalty > 0 ? `<div class="receipt-row neg"><span>위약금·매진 손실</span><span>-$${penalty}</span></div>` : ""}
+      <div class="receipt-row"><span>최종 순수익</span><span>${netProfit >= 0 ? '💰 +$' : '📉 -$'}${Math.abs(netProfit).toLocaleString()}</span></div>
+    </div>
+    <button class="modal-btn" onclick="closeModal();closeMission();">확인</button>
+  `);
+}
+
+// ================= ⚙️ 부모님 관리자 모드 =================
+let adminState = null;
+
+function openAdmin() {
+  stopHallAnim();
+  adminState = {
+    phase: "menu",
+    itemId: "p1",
+    callMode: "heToC",
+    queue: [],
+    idx: 0,
+    peek: false,
+    results: {}
+  };
+  document.getElementById("missionOverlay").classList.add("show");
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const wrap = document.getElementById("missionWrap");
+  if (adminState.phase === "menu") {
+    const itHanja = adminState.itemId === "all" ? HANJA_BANK : getItemHanja(adminState.itemId);
+    const active = itHanja.filter(h => !state.excludedHanja.includes(h.c));
+    wrap.innerHTML = `
+      <div class="m-top">
+        <button class="abort-btn" onclick="closeMission()">← 아이 화면으로</button>
+        <span style="font-size:13px; font-weight:800; color:var(--gold);">⚙️ 부모님 관리자 모드</span>
+      </div>
+      <div class="card">
+        <div style="font-size:13px; font-weight:800; color:var(--sky); margin-bottom:6px;">1. 학용품(한자) 선택 & 제외 설정</div>
+        <select style="width:100%;padding:8px;border-radius:8px;background:#363e6e;color:#fff;border:1px solid #5d68ab;font-weight:800;" onchange="adminState.itemId=this.value;renderAdmin();">
+          ${ITEMS.map(it => `<option value="${it.id}" ${adminState.itemId===it.id?'selected':''}>${it.name} (${it.grade} · 4자)</option>`).join("")}
+          <option value="all" ${adminState.itemId==='all'?'selected':''}>전체 80자</option>
+        </select>
+        <div class="chip-wrap">
+          ${itHanja.map(h => {
+            const ex = state.excludedHanja.includes(h.c);
+            return `<button class="w-chip ${ex?'excluded':''}" onclick="toggleExHanja('${h.c}')">${h.c} (${h.he})</button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px; font-weight:800; color:var(--mint); margin-bottom:6px;">2. 🎙️ 종이 받아쓰기용 랜덤 한자 불러주기</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+          <button class="ctrl-btn" style="${adminState.callMode==='heToC'?'border-color:var(--mint);color:#fff;':''}" onclick="adminState.callMode='heToC';renderAdmin();">훈·음 불러주기</button>
+          <button class="ctrl-btn" style="${adminState.callMode==='exToC'?'border-color:var(--mint);color:#fff;':''}" onclick="adminState.callMode='exToC';renderAdmin();">활용 단어 불러주기</button>
+        </div>
+        <button class="primary-btn" onclick="startAdminDictation()">🎲 랜덤 한자 불러주기 시작 (${active.length}자)</button>
+      </div>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--muted);">전체 문방구 기록 초기화</span>
+        <button class="ctrl-btn" style="color:var(--red);" onclick="if(confirm('모든 문방구 기록을 초기화할까요?')){localStorage.removeItem('hanja_fancy_shop_v1');state=JSON.parse(JSON.stringify(DEFAULT_STATE));closeMission();}">초기화</button>
+      </div>
+    `;
+  } else if (adminState.phase === "calling") {
+    const item = adminState.queue[adminState.idx];
+    const isLast = adminState.idx === adminState.queue.length - 1;
+    wrap.innerHTML = `
+      <div class="m-top">
+        <button class="abort-btn" onclick="adminState.phase='menu';renderAdmin();">← 설정</button>
+        <span style="font-size:12px; font-weight:800; color:var(--gold);">🎲 ${adminState.idx + 1} / ${adminState.queue.length}문제</span>
+      </div>
+      <div class="write-card">
+        <div class="caller-shield">
+          ${adminState.peek
+            ? `<div style="font-size:54px;font-weight:900;color:var(--gold);font-family:'Batang',serif;">${item.c}</div>
+               <div style="font-size:18px;font-weight:800;color:#fff;">${item.he} (${item.p.length}획)</div>
+               <div style="font-size:12px;color:var(--sky);margin-top:4px;">${item.ex}</div>`
+            : `<div style="font-size:32px;margin-bottom:4px;">🙈</div>
+               <div style="font-size:12px;color:var(--muted);">정답 한자 가림막 (종이에 한자를 써보세요)</div>`
+          }
+        </div>
+        <button class="primary-btn" style="background:var(--sky);color:#12162e;margin-bottom:8px;" onclick="callAdminHanja()">🔊 다시 불러주기</button>
+        <button class="primary-btn" style="margin-bottom:8px;" onclick="nextAdminHanja()">${isLast ? '✅ 시험 끝 · 채점하기' : '다음 한자 불러주기 ➡'}</button>
+        <button class="ctrl-btn" style="width:100%;" onclick="adminState.peek=!adminState.peek;renderAdmin();">${adminState.peek ? '🙈 정답 가리기' : '👁️ 어른용 정답 살짝 보기'}</button>
+      </div>
+    `;
+  } else {
+    const wrongCnt = adminState.queue.filter(h => !adminState.results[h.c]).length;
+    wrap.innerHTML = `
+      <div class="m-top">
+        <button class="abort-btn" onclick="closeMission()">← 닫기</button>
+        <span style="font-size:13px; font-weight:800; color:var(--gold);">📝 한자 받아쓰기 채점</span>
+      </div>
+      <div class="card">
+        <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">종이에서 틀린 한자만 터치해 ❌ 틀림으로 표시하세요.</div>
+        <div style="max-height:50dvh; overflow-y:auto;">
+          ${adminState.queue.map((h, i) => {
+            const ok = adminState.results[h.c];
+            return `
+              <div class="grade-row">
+                <div><strong style="font-size:20px;color:var(--gold);margin-right:6px;">${h.c}</strong><span style="font-size:14px;">${i + 1}. ${h.he}</span></div>
+                <button class="grade-toggle ${ok?'ok':'ng'}" onclick="adminState.results['${h.c}']=!adminState.results['${h.c}'];renderAdmin();">${ok ? '⭕ 맞음' : '❌ 틀림'}</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+      ${wrongCnt > 0 ? `<button class="primary-btn" style="background:var(--red);color:#fff;margin-bottom:8px;" onclick="retestAdminHanja()">🔁 틀린 ${wrongCnt}자만 재시험</button>` : ""}
+      <button class="primary-btn" onclick="finishAdminHanja()">💰 채점 완료 & 코인 지급</button>
+    `;
+  }
+}
+
+function toggleExHanja(c) {
+  if (state.excludedHanja.includes(c)) state.excludedHanja = state.excludedHanja.filter(x => x !== c);
+  else state.excludedHanja.push(c);
+  saveState();
+  renderAdmin();
+}
+function startAdminDictation() {
+  const itHanja = adminState.itemId === "all" ? HANJA_BANK : getItemHanja(adminState.itemId);
+  const active = itHanja.filter(h => !state.excludedHanja.includes(h.c));
+  if (active.length === 0) { alert("포함된 한자가 없습니다!"); return; }
+  adminState.queue = shuffle(active);
+  adminState.idx = 0;
+  adminState.peek = false;
+  adminState.results = {};
+  adminState.queue.forEach(h => { adminState.results[h.c] = true; });
+  adminState.phase = "calling";
+  renderAdmin();
+  callAdminHanja();
+}
+function callAdminHanja() {
+  const item = adminState.queue[adminState.idx];
+  if (!item) return;
+  if (adminState.callMode === "heToC") speakKo(`${adminState.idx + 1}번. ${item.he}. ${item.he}`, 0.85);
+  else speakKo(`${adminState.idx + 1}번. ${item.he}. 활용 단어: ${item.ex}`, 0.85);
+}
+function nextAdminHanja() {
+  adminState.peek = false;
+  if (adminState.idx < adminState.queue.length - 1) {
+    adminState.idx++;
+    renderAdmin();
+    callAdminHanja();
+  } else {
+    adminState.phase = "grading";
+    renderAdmin();
+  }
+}
+function retestAdminHanja() {
+  const wrongList = adminState.queue.filter(h => !adminState.results[h.c]);
+  adminState.queue = shuffle(wrongList);
+  adminState.idx = 0;
+  adminState.peek = false;
+  adminState.results = {};
+  adminState.queue.forEach(h => { adminState.results[h.c] = true; });
+  adminState.phase = "calling";
+  renderAdmin();
+  callAdminHanja();
+}
+function finishAdminHanja() {
+  const okCnt = adminState.queue.filter(h => adminState.results[h.c]).length;
+  state.money += okCnt * 30;
+  saveState();
+  playTone("win");
+  closeMission();
+}
+
+renderMain();
+</script>
+</body>
+</html>
